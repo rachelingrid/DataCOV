@@ -41,12 +41,21 @@ if curl -sS --fail --retry 5 --retry-delay 15 --retry-all-errors --max-time 120 
   VAR=$(jq -r '([.variaveis[] | select(.nome | test("popula"; "i"))][0] // .variaveis[0]).id' "$META")
   CSEXO=$(jq -r '[.classificacoes[] | select(.nome | test("^sexo$"; "i"))][0].id // empty' "$META")
   CIDADE=$(jq -r '([.classificacoes[] | select(.nome | test("^idade$"; "i"))][0] // [.classificacoes[] | select(.nome | test("idade"; "i"))][0]).id // empty' "$META")
-  echo "Tabela $TAB: variavel $VAR, sexo c$CSEXO, idade c$CIDADE"
+  # A projecao (revisao 2024) tem um unico periodo (o da publicacao) e traz o
+  # ano projetado como classificacao "Ano"; tabelas comuns usam o periodo.
+  CANO=$(jq -r '[.classificacoes[] | select(.nome | test("^ano$"; "i"))][0].id // empty' "$META")
+  echo "Tabela $TAB: variavel $VAR, sexo c$CSEXO, idade c$CIDADE, ano c${CANO:-(periodo)}"
   if [ -n "$CSEXO" ] && [ -n "$CIDADE" ]; then
     echo "cod_local,ano,sexo,idade,populacao" > "$CSV.tmp"
     OKANOS=0
     for ANO in $(octave-cli -q --path "$RAIZ/config" --eval "printf('%d ', periodos().anos)"); do
-      URL="$API/$TAB/periodos/$ANO/variaveis/$VAR?localidades=N1%5Ball%5D%7CN3%5Ball%5D&classificacao=$CSEXO%5Ball%5D%7C$CIDADE%5Ball%5D"
+      if [ -n "$CANO" ]; then
+        CATANO=$(jq -r --arg a "$ANO" --arg c "$CANO" '[.classificacoes[] | select((.id|tostring) == $c) | .categorias[] | select((.nome|tostring) == $a)][0].id // empty' "$META")
+        [ -z "$CATANO" ] && { echo "AVISO: ano $ANO fora da projecao" >&2; continue; }
+        URL="$API/$TAB/periodos/-1/variaveis/$VAR?localidades=N1%5Ball%5D%7CN3%5Ball%5D&classificacao=$CSEXO%5Ball%5D%7C$CIDADE%5Ball%5D%7C$CANO%5B$CATANO%5D"
+      else
+        URL="$API/$TAB/periodos/$ANO/variaveis/$VAR?localidades=N1%5Ball%5D%7CN3%5Ball%5D&classificacao=$CSEXO%5Ball%5D%7C$CIDADE%5Ball%5D"
+      fi
       if curl -sS --fail --retry 5 --retry-delay 15 --retry-all-errors --max-time 300 -o "$DIR/v3_$ANO.json" "$URL" \
          && jq -r -f "$RAIZ/scripts/sidra_v3_csv.jq" "$DIR/v3_$ANO.json" >> "$CSV.tmp"; then
         OKANOS=$((OKANOS+1))

@@ -144,8 +144,9 @@ function escreve_nomes(raiz, saida)
       kc = cmp(find(~cellfun(@isempty, regexp(cmp, '^(CID|SUBCAT|COD)', 'once')), 1));
       kd = cmp(find(~cellfun(@isempty, regexp(cmp, '^(DESCR|DESC|NOME)', 'once')), 1));
       if ~isempty(kc) && ~isempty(kd)
-        c = strrep(strtrim(cellstr(T.dados.(kc{1}))), '.', '');
-        d = cellfun(@latin1, strtrim(cellstr(T.dados.(kd{1}))), 'UniformOutput', false);
+        % converte para UTF-8 ANTES de strtrim (regexprep falha em ISO-8859-1)
+        c = strrep(cellfun(@(x) strtrim(latin1(x)), cellstr(T.dados.(kc{1})), 'UniformOutput', false), '.', '');
+        d = cellfun(@(x) strtrim(latin1(x)), cellstr(T.dados.(kd{1})), 'UniformOutput', false);
         nomes = [nomes; c]; descr = [descr; d];
       end
     catch e
@@ -154,12 +155,19 @@ function escreve_nomes(raiz, saida)
   end
   arq = fullfile(dirt, 'tb_procedimento.txt');
   if exist(arq, 'file') == 2
-    L = strsplit(fileread(arq), "\n");
-    L = L(cellfun(@numel, L) > 12);
-    c = cellfun(@(x) x(1:10), L, 'UniformOutput', false)';
-    d = cellfun(@(x) strtrim(latin1(x(11:min(end, 260)))), L, 'UniformOutput', false)';
-    ok = ~cellfun(@isempty, regexp(c, '^\d{10}$', 'once'));
-    nomes = [nomes; c(ok)]; descr = [descr; d(ok)];
+    % arquivo de largura fixa em ISO-8859-1: corta as linhas em bytes, sem
+    % regexp/strsplit (que exigem UTF-8), e converte so a descricao
+    b = fileread(arq);
+    fim = [find(b == "\n"), numel(b) + 1];
+    ini = [1, fim(1:end-1) + 1];
+    c = {}; d = {};
+    for k = 1:numel(ini)
+      x = b(ini(k):fim(k) - 1);
+      if numel(x) <= 12 || ~all(isdigit(x(1:10))), continue; end
+      c{end + 1, 1} = x(1:10); %#ok<AGROW>
+      d{end + 1, 1} = strtrim(latin1(x(11:min(end, 260)))); %#ok<AGROW>
+    end
+    nomes = [nomes; c]; descr = [descr; d];
   end
   fid = fopen(fullfile(saida, 'nomes.js'), 'w');
   fprintf(fid, 'window.NOMES = {');
@@ -175,9 +183,18 @@ end
 
 function s = latin1(s)
   % DATASUS grava texto em ISO-8859-1; converte para UTF-8
+  % ISO-8859-1 coincide com os 256 primeiros pontos Unicode: cada byte >= 128
+  % vira dois bytes UTF-8. Feito a mao para nao depender de native2unicode.
   if isempty(s), return; end
-  try
-    s = native2unicode(uint8(s(:)'), 'ISO-8859-1');
-  catch
-  end
+  b = double(uint8(s(:)'));
+  b(b == 13) = 32;                       % CR de arquivos Windows
+  alto = b >= 128;
+  if ~any(alto), s = char(b); return; end
+  n = numel(b) + sum(alto);
+  out = zeros(1, n);
+  pos = (1:numel(b)) + cumsum([0, alto(1:end-1)]);
+  out(pos) = b;
+  out(pos(alto)) = 192 + floor(b(alto) / 64);
+  out(pos(alto) + 1) = 128 + mod(b(alto), 64);
+  s = char(out);
 end
