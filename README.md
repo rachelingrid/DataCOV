@@ -44,7 +44,7 @@ Você escolhe a base e o critério, até 8 patologias (atalhos, busca por códig
 - **antes × depois**: razão de taxas ajustada por idade e sexo (Poisson com estratos de sexo × faixa, quasi-Poisson) e salto em 2021 além da tendência, com p de Holm;
 - **dados ano a ano**, notas, fontes e como citar.
 
-O botão **Imprimir ou salvar PDF** gera folhas A4 só com o relatório, sempre em cores claras. O link da página guarda todas as escolhas, e o botão **Baixar dados (CSV)** exporta os valores de todas as figuras. Funciona offline, como o resto do site.
+O botão **Gerar relatório** (no fim da seleção e na barra fixa no pé da tela) monta o documento a partir de tudo o que foi escolhido, com as comparações em gráfico, e mostra só o relatório, aberto por **Principais resultados**: um resumo escrito automaticamente com os números das tabelas. O link desse modo abre o relatório já pronto. O botão **Imprimir ou salvar PDF** gera folhas A4 só com o relatório, sempre em cores claras. O link da página guarda todas as escolhas, e o botão **Baixar dados (CSV)** exporta os valores de todas as figuras. Funciona offline, como o resto do site.
 
 ---
 
