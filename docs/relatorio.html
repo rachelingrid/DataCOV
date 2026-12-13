@@ -1,0 +1,1212 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relatório — Antes e Depois SUS</title>
+<style>
+  :root {
+    color-scheme: light;
+    --surface-0: #f4f3ef; --surface-1: #fcfcfb; --surface-2: #efeee8; --border: #dddcd5; --grid: #e8e7e1; --eixo: #c2c2c2;
+    --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #7a7974;
+    --pre: #2a78d6; --pos: #eb6834; --trans: #9a998f; --aviso: #c98500; --banda: rgba(11,11,11,.055);
+    /* series (categorico, ordem fixa validada) */
+    --c1: #257de0; --c2: #f47230; --c3: #00b894; --c4: #f2a600; --c5: #ee7fac; --c6: #008a17; --c7: #6a4ce2; --c8: #ec4647;
+    /* sexo */
+    --sx1: #6a4ce2; --sx2: #00b894;
+    /* anos antes (azul), 2020 (cinza) e depois (laranja): rampas ordinais validadas */
+    --pre1: #84b9f3; --pre2: #519ced; --pre3: #257de0; --pre4: #1b64be; --pre5: #0f4a96;
+    --pos1: #ff9464; --pos2: #f27538; --pos3: #d95f1c; --pos4: #be4c00; --pos5: #9e3f03; --a2020: #9a998f;
+    /* faixas etarias: rampa verde (6 passos validados; 10 passos so no modo decenal) */
+    --ida1: #63c263; --ida2: #4eae4f; --ida3: #38993b; --ida4: #1f8526; --ida5: #037112; --ida6: #005b0c;
+    --idd1: #79d878; --idd2: #6bca6a; --idd3: #5dbc5d; --idd4: #4fae50; --idd5: #40a042; --idd6: #319335; --idd7: #208526; --idd8: #077816; --idd9: #026a10; --idd10: #025c0d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --surface-0: #121211; --surface-1: #1a1a19; --surface-2: #232321; --border: #34332f; --grid: #2a2a27; --eixo: #474747;
+      --text-primary: #ffffff; --text-secondary: #c3c2b7; --text-muted: #8f8e85;
+      --pre: #3987e5; --pos: #d95926; --trans: #75746c; --aviso: #eda100; --banda: rgba(255,255,255,.06);
+      --c1: #338ced; --c2: #e76624; --c3: #00a888; --c4: #d28e05; --c5: #e24d8b; --c6: #0aac23; --c7: #9887ef; --c8: #eb6263;
+      --sx1: #9887ef; --sx2: #00a888;
+      --pre1: #1757ac; --pre2: #2370cd; --pre3: #338ced; --pre4: #6aabf1; --pre5: #9dc8f7;
+      --pos1: #ac4401; --pos2: #cb5202; --pos3: #e46929; --pos4: #fc7f43; --pos5: #fea47c; --a2020: #75746c;
+      --ida1: #1f8526; --ida2: #38993b; --ida3: #4eae4f; --ida4: #63c263; --ida5: #79d878; --ida6: #8eed8c;
+      --idd1: #087917; --idd2: #208627; --idd3: #319335; --idd4: #40a143; --idd5: #4fae50; --idd6: #5dbc5d; --idd7: #6bca6b; --idd8: #79d878; --idd9: #87e686; --idd10: #95f593;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --surface-0: #121211; --surface-1: #1a1a19; --surface-2: #232321; --border: #34332f; --grid: #2a2a27; --eixo: #474747;
+    --text-primary: #ffffff; --text-secondary: #c3c2b7; --text-muted: #8f8e85;
+    --pre: #3987e5; --pos: #d95926; --trans: #75746c; --aviso: #eda100; --banda: rgba(255,255,255,.06);
+    --c1: #338ced; --c2: #e76624; --c3: #00a888; --c4: #d28e05; --c5: #e24d8b; --c6: #0aac23; --c7: #9887ef; --c8: #eb6263;
+    --sx1: #9887ef; --sx2: #00a888;
+    --pre1: #1757ac; --pre2: #2370cd; --pre3: #338ced; --pre4: #6aabf1; --pre5: #9dc8f7;
+    --pos1: #ac4401; --pos2: #cb5202; --pos3: #e46929; --pos4: #fc7f43; --pos5: #fea47c; --a2020: #75746c;
+    --ida1: #1f8526; --ida2: #38993b; --ida3: #4eae4f; --ida4: #63c263; --ida5: #79d878; --ida6: #8eed8c;
+    --idd1: #087917; --idd2: #208627; --idd3: #319335; --idd4: #40a143; --idd5: #4fae50; --idd6: #5dbc5d; --idd7: #6bca6b; --idd8: #79d878; --idd9: #87e686; --idd10: #95f593;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--surface-0); color: var(--text-primary);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 56px; }
+  a { color: var(--pre); }
+  h1 { font-size: 24px; margin: 0 0 4px; letter-spacing: -0.015em; }
+  h2 { font-size: 16px; margin: 0 0 6px; }
+  .sub { color: var(--text-secondary); margin: 0 0 18px; font-size: 14px; }
+  .nav { font-size: 13px; margin: 0 0 8px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .cartao { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  .passo { border-top: 1px solid var(--grid); padding-top: 12px; margin-top: 14px; }
+  .passo:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+  .passo > h2 { font-size: 14px; }
+  .linha { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+  .linha > label { display: flex; flex-direction: column; font-size: 12px; color: var(--text-secondary); gap: 4px; flex: 1 1 170px; min-width: 0; }
+  select, input[type=text], textarea { width: 100%; font: inherit; font-size: 14px; padding: 8px 10px; border-radius: 8px;
+           border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); }
+  textarea { min-height: 64px; resize: vertical; }
+  .rot { font-size: 12px; color: var(--text-secondary); margin: 8px 0 4px; }
+  .atalhos, .togs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+  .bt { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+        background: var(--surface-1); color: var(--text-primary); cursor: pointer; }
+  .bt:hover { background: var(--surface-2); }
+  .bt.primario { background: var(--text-primary); color: var(--surface-1); border-color: var(--text-primary); font-weight: 600; padding: 9px 18px; }
+  .bt.peq { font-size: 12px; padding: 4px 10px; color: var(--text-secondary); }
+  .tg { font: inherit; font-size: 13px; padding: 5px 11px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-1);
+        color: var(--text-secondary); cursor: pointer; font-variant-numeric: tabular-nums; }
+  .tg[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1); border-color: var(--text-primary); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; border: 1px solid var(--border); border-radius: 8px; min-height: 44px; background: var(--surface-1); align-items: center; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; background: var(--surface-2); border-radius: 999px; padding: 2px 4px 2px 8px; font-size: 13px; max-width: 100%; }
+  .chip .cor { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+  .chip .nm { border: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: 13px; padding: 2px 2px; cursor: text;
+              max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+  .chip .x { border: 0; background: transparent; color: var(--text-muted); cursor: pointer; font-size: 16px; line-height: 1; padding: 0 6px; }
+  .chip input { width: 200px; font-size: 13px; padding: 2px 6px; }
+  .chip.inval { opacity: .55; text-decoration: line-through; }
+  .chips > input { flex: 1 1 160px; border: 0; padding: 6px; min-width: 120px; background: transparent; }
+  .chips > input:focus { outline: none; }
+  .sugestoes { position: relative; }
+  .sugestoes ul { position: absolute; z-index: 5; left: 0; right: 0; top: 2px; margin: 0; padding: 4px; list-style: none;
+                  background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.14); max-height: 320px; overflow: auto; }
+  .sugestoes li { padding: 6px 8px; border-radius: 6px; cursor: pointer; display: flex; gap: 10px; font-size: 13px; }
+  .sugestoes li:hover, .sugestoes li.ativo { background: var(--surface-2); }
+  .sugestoes .c { font-weight: 600; min-width: 92px; font-variant-numeric: tabular-nums; }
+  .sugestoes .n { color: var(--text-secondary); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sugestoes .t { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  .opc { font-size: 13px; color: var(--text-secondary); display: inline-flex; gap: 6px; align-items: center; margin-right: 14px; }
+  .secoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 14px; }
+  .secoes .opc.off { opacity: .5; }
+  .acoes { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+  #estado { font-size: 13px; color: var(--text-muted); }
+  .aviso { font-size: 13px; color: var(--text-secondary); border-left: 3px solid var(--aviso); padding: 4px 10px; margin: 10px 0 0; }
+
+  /* relatorio */
+  #relatorio { transition: opacity .15s; }
+  #relatorio.carregando { opacity: .5; }
+  .rcab { margin-bottom: 16px; }
+  .rcab .marca { font-size: 12px; color: var(--text-muted); margin: 0 0 2px; letter-spacing: .02em; }
+  .rcab h1 { font-size: 22px; }
+  .filtros-r { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; font-size: 13px; margin: 10px 0 0; }
+  .filtros-r dt { color: var(--text-secondary); }
+  .filtros-r dd { margin: 0; }
+  .obs { white-space: pre-wrap; font-size: 14px; border-left: 3px solid var(--border); padding: 2px 10px; margin: 12px 0 0; }
+  .sec h2 { font-size: 17px; }
+  .sdesc { font-size: 13px; color: var(--text-secondary); margin: 0 0 12px; }
+  .figs { display: grid; grid-template-columns: 1fr; gap: 18px; }
+  .figs.duas { grid-template-columns: 1fr 1fr; }
+  .fig { margin: 0; min-width: 0; }
+  .fig figcaption { font-size: 13.5px; font-weight: 600; }
+  .fig figcaption b { font-weight: 700; }
+  .fsub { font-size: 12px; color: var(--text-secondary); margin: 0 0 4px; }
+  .legenda { display: flex; gap: 4px 14px; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); margin: 4px 0 2px; }
+  .legenda span { display: inline-flex; align-items: center; gap: 5px; }
+  .ch { display: inline-block; width: 26px; height: 12px; flex: none; }
+  .graf svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+  .graf svg text { fill: var(--text-muted); font-size: 10.5px; font-family: inherit; font-variant-numeric: tabular-nums; }
+  .graf svg text.fim .fn { fill: var(--text-secondary); }
+  .graf svg text.fim .fv { fill: var(--text-primary); font-weight: 600; }
+  .vazio { padding: 28px 0; text-align: center; color: var(--text-muted); font-size: 13px; }
+  .rolagem { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 5px 7px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; }
+  th { color: var(--text-secondary); font-weight: 500; vertical-align: bottom; }
+  th.esq, td.esq { text-align: left; }
+  td.sub1 { padding-left: 18px; color: var(--text-secondary); }
+  td.quebra { white-space: normal; min-width: 104px; }
+  .manter { break-inside: avoid; }
+  .figs.cont { margin-top: 18px; }
+  th.pre { box-shadow: inset 0 -2px var(--pre); } th.pos { box-shadow: inset 0 -2px var(--pos); } th.tr { box-shadow: inset 0 -2px var(--trans); }
+  td.exc { color: var(--text-muted); }
+  tr.cabp td { border-top: 2px solid var(--border); }
+  .sig { font-weight: 700; }
+  .tnota { font-size: 12px; color: var(--text-secondary); margin: 8px 0 0; }
+  .notas { font-size: 13px; color: var(--text-secondary); padding-left: 18px; }
+  .notas li { margin-bottom: 5px; }
+  .dica { position: fixed; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px;
+          padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.14); opacity: 0; transition: opacity .1s; z-index: 10; white-space: nowrap; }
+  .dica .dt { color: var(--text-secondary); margin-bottom: 4px; }
+  .dica .dl { display: flex; align-items: center; gap: 7px; font-variant-numeric: tabular-nums; }
+  .dica .dl b { color: var(--text-primary); }
+  .dica .dl span { color: var(--text-secondary); }
+  .dica .lk { display: inline-block; width: 12px; height: 3px; border-radius: 2px; flex: none; }
+  @media (max-width: 640px) {
+    .figs.duas { grid-template-columns: 1fr; }
+    h1 { font-size: 20px; }
+    .filtros-r { grid-template-columns: 1fr; }
+    .filtros-r dd { margin-bottom: 4px; }
+  }
+
+  /* impressao: folha A4, so o relatorio, sempre em cores claras */
+  @page { size: A4; margin: 12mm 12mm 14mm; }
+  @media print {
+    :root, :root[data-theme] {
+      color-scheme: light;
+      --surface-0: #ffffff; --surface-1: #ffffff; --surface-2: #f2f1ec; --border: #d6d5ce; --grid: #e6e5df; --eixo: #b9b8b2;
+      --text-primary: #0b0b0b; --text-secondary: #46453f; --text-muted: #6b6a64;
+      --pre: #2a78d6; --pos: #eb6834; --trans: #9a998f; --aviso: #c98500; --banda: rgba(11,11,11,.06);
+      --c1: #257de0; --c2: #f47230; --c3: #00b894; --c4: #f2a600; --c5: #ee7fac; --c6: #008a17; --c7: #6a4ce2; --c8: #ec4647;
+      --sx1: #6a4ce2; --sx2: #00b894;
+      --pre1: #84b9f3; --pre2: #519ced; --pre3: #257de0; --pre4: #1b64be; --pre5: #0f4a96;
+      --pos1: #ff9464; --pos2: #f27538; --pos3: #d95f1c; --pos4: #be4c00; --pos5: #9e3f03; --a2020: #9a998f;
+      --ida1: #63c263; --ida2: #4eae4f; --ida3: #38993b; --ida4: #1f8526; --ida5: #037112; --ida6: #005b0c;
+      --idd1: #79d878; --idd2: #6bca6a; --idd3: #5dbc5d; --idd4: #4fae50; --idd5: #40a042; --idd6: #319335; --idd7: #208526; --idd8: #077816; --idd9: #026a10; --idd10: #025c0d;
+    }
+    html, body { background: #fff; }
+    body { font-size: 10.5pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    main { max-width: none; padding: 0; }
+    .no-print, .dica { display: none !important; }
+    .cartao { border: 0; padding: 0; border-radius: 0; background: transparent; margin-bottom: 14px; }
+    .rcab { border-bottom: 1.5px solid #0b0b0b; padding-bottom: 8px; }
+    .rcab h1 { font-size: 17pt; }
+    .sec { break-before: auto; }
+    .sec h2 { font-size: 12.5pt; margin-top: 4px; break-after: avoid; }
+    .sdesc { break-after: avoid; }
+    .fig { break-inside: avoid; }
+    .figs.duas { grid-template-columns: 1fr 1fr; }
+    .filtros-r { grid-template-columns: max-content 1fr; }
+    table { font-size: 8pt; }
+    th, td { padding: 3px 4px; }
+    thead { display: table-header-group; }
+    tr { break-inside: avoid; }
+    .rolagem { overflow: visible; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="nav no-print"><a href="index.html">← Antes e depois (qualquer CID)</a><a href="painel.html">Painel dos grupos do estudo</a><a href="faixas.html">Grupos do estudo por faixa</a></div>
+  <h1 class="no-print">Relatório para imprimir</h1>
+  <p class="sub no-print">Escolha o que contar, as patologias, o sexo, as idades e os anos. Os gráficos de linha se montam sozinhos logo abaixo. Depois é só imprimir ou salvar em PDF.</p>
+
+  <section class="cartao no-print" id="controles" aria-label="Seleção">
+    <div class="passo">
+      <h2>1. O que contar</h2>
+      <div class="linha">
+        <label>Base <select id="s-fonte"></select></label>
+        <label>Critério <select id="s-tipo"></select></label>
+        <label id="l-conta">Contar <select id="s-conta">
+          <option value="n">Internações</option><option value="ob">Óbitos durante a internação</option></select></label>
+        <label>Medida nos gráficos <select id="s-medida">
+          <option value="taxa">Taxa por milhão de habitantes</option>
+          <option value="padr">Taxa por milhão padronizada por idade e sexo</option>
+          <option value="casos">Número de casos</option>
+          <option value="indice">Índice: média antes da pandemia = 100</option></select></label>
+      </div>
+    </div>
+
+    <div class="passo">
+      <h2>2. Patologias (cada uma vira uma linha)</h2>
+      <p class="rot">Atalhos</p>
+      <div class="atalhos" id="atalhos"></div>
+      <p class="rot">Digite o código ou parte do nome. Um prefixo inclui os subcódigos (I26 = I26.0 + I26.9). Para somar códigos numa mesma linha, use + (ex.: I80.1+I80.2). Toque no nome para renomear.</p>
+      <div class="chips" id="chips"><input type="text" id="busca" placeholder="ex.: I26, embolia, 0408050012" autocomplete="off" aria-label="Buscar código"></div>
+      <div class="sugestoes"><ul id="sug" hidden></ul></div>
+      <p class="aviso" id="aviso-sel" hidden></p>
+    </div>
+
+    <div class="passo">
+      <h2>3. Quem e quando</h2>
+      <p class="rot">Sexo</p>
+      <div class="togs" id="sexos"></div>
+      <p class="rot">Faixas etárias</p>
+      <div class="togs" id="faixas"></div>
+      <div class="togs" id="faixas-atalhos"></div>
+      <div class="linha" style="margin-top:8px">
+        <label>De <select id="a0"></select></label>
+        <label>Até <select id="a1"></select></label>
+        <label>Ano incompleto (casos) <select id="s-parcial">
+          <option value="anual">Anualizar (× 12 ÷ meses)</option><option value="bruto">Mostrar como está</option></select></label>
+      </div>
+      <label class="opc"><input type="checkbox" id="sem2020"> omitir 2020 nos gráficos</label>
+      <label class="opc"><input type="checkbox" id="zero"> eixo vertical começa em zero</label>
+    </div>
+
+    <div class="passo">
+      <h2>4. O que entra no relatório</h2>
+      <div class="secoes" id="secoes"></div>
+      <div class="linha" style="margin-top:10px">
+        <label>Idades no gráfico por faixa etária <select id="s-grupo">
+          <option value="20">De 20 em 20 anos</option><option value="ciclo">0–19, 20–59 e 60+</option><option value="dec">De 10 em 10 anos</option></select></label>
+      </div>
+      <p class="rot">Anos comparados no perfil etário (até 5 antes e 5 depois de 2020)</p>
+      <div class="togs" id="perfil-anos"></div>
+    </div>
+
+    <div class="passo">
+      <h2>5. Título e observações</h2>
+      <div class="linha">
+        <label>Título do relatório <input type="text" id="titulo" placeholder="automático se ficar em branco"></label>
+      </div>
+      <div class="linha">
+        <label>Observações (saem impressas abaixo do título) <textarea id="obs" placeholder="opcional"></textarea></label>
+      </div>
+      <div class="acoes">
+        <button class="bt primario" id="imprimir">Imprimir ou salvar PDF</button>
+        <button class="bt" id="baixar">Baixar dados (CSV)</button>
+        <span id="estado" role="status"></span>
+      </div>
+      <p class="rot">O endereço da página guarda as escolhas: salve ou envie o link para reabrir o mesmo relatório.</p>
+    </div>
+  </section>
+
+  <article id="relatorio">
+    <header class="cartao rcab">
+      <p class="marca">DataCOV · Internações e óbitos no SUS antes e depois da COVID-19</p>
+      <h1 id="r-titulo"></h1>
+      <p class="sub" style="margin:0" id="r-sub"></p>
+      <dl class="filtros-r" id="r-filtros"></dl>
+      <p class="obs" id="r-obs" hidden></p>
+    </header>
+    <div id="r-corpo"></div>
+  </article>
+  <div class="dica" id="dica"></div>
+</main>
+
+<script src="cubo/meta.js"></script>
+<script src="cubo/nomes.js" onerror="window.NOMES={}"></script>
+<script src="estat.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const M = window.META, NOMES = window.NOMES || {}, E = window.Estat;
+  if (!M || !M.fontes || !M.fontes.length) {
+    $('controles').insertAdjacentHTML('beforebegin', '<div class="cartao" style="border-left:4px solid var(--aviso)"><h2>Ainda não há dados carregados</h2><p class="sub" style="margin:0">A coleta dos microdados do DATASUS ainda não foi concluída. Assim que o workflow <b>Atualizar dados DATASUS</b> terminar com dados, esta página passa a funcionar sozinha.</p></div>');
+    $('controles').hidden = true; $('relatorio').hidden = true;
+    return;
+  }
+
+  // ---------- carregamento sob demanda (funciona offline, sem servidor) ----------
+  const CUBO = {}, INDICE = {}, cacheLinhas = {}, emCarga = {};
+  window.CUBO_ADD = (k, txt) => { CUBO[k] = txt; };
+  window.INDICE_ADD = (f, obj) => { INDICE[f] = obj; };
+  function script(src) {
+    return new Promise((ok, erro) => {
+      const s = document.createElement('script'); s.src = src;
+      s.onload = ok; s.onerror = () => { s.remove(); erro(new Error('não carregou ' + src)); };
+      document.head.appendChild(s);
+    });
+  }
+  function carrega(k) {
+    if (CUBO[k]) return Promise.resolve();
+    if (!emCarga[k]) emCarga[k] = script('cubo/' + k + '.js').catch((e) => { delete emCarga[k]; throw e; });
+    return emCarga[k];
+  }
+  function carregaIndice(f) {
+    if (INDICE[f] || emCarga['i_' + f]) return;
+    emCarga['i_' + f] = script(`cubo/indice_${f}.js`).catch(() => { delete emCarga['i_' + f]; });
+  }
+  function linhas(k) {
+    if (cacheLinhas[k]) return cacheLinhas[k];
+    const out = [];
+    (CUBO[k] || '').split('\n').forEach((l) => {
+      if (!l) return;
+      const c = l.split(',');
+      out.push([c[0], +c[1], +c[2], +c[3], +c[4], +c[5]]);    // codigo, ano, sexo, faixa, n, obitos
+    });
+    return (cacheLinhas[k] = out);
+  }
+
+  // ---------- configuracao ----------
+  const TIPOS = {
+    SIH: [['DP', 'Diagnóstico principal'], ['DQ', 'Qualquer diagnóstico da internação'], ['PR', 'Procedimento realizado (SIGTAP)']],
+    SIM: [['CB', 'Causa básica do óbito'], ['CQ', 'Qualquer menção no atestado']]
+  };
+  const EQUIV = { DP: 'CB', DQ: 'CQ', CB: 'DP', CQ: 'DQ', PR: 'CB' };
+  const NFONTE = { SIH: 'Internações (SIH/SUS)', SIM: 'Óbitos (SIM)' };
+  const ATALHOS = [
+    { n: 'TVP', c: ['I801', 'I802', 'I803', 'I822', 'O223', 'O871'] },
+    { n: 'Embolia pulmonar', c: ['I26'] },
+    { n: 'TVP + embolia pulmonar', c: ['I801', 'I802', 'I803', 'I822', 'O223', 'O871', 'I26'] },
+    { n: 'Trombose (todas)', c: ['I80', 'I81', 'I82', 'I676', 'I74', 'O223', 'O225', 'O871', 'O873'] },
+    { n: 'Embolia (qualquer)', c: ['I26', 'I74', 'O88', 'T790', 'T800', 'T817'] },
+    { n: 'COVID-19 (B34.2)', c: ['B342'] },
+    { n: 'Amputação membros inferiores', c: ['0408050012', '0408050020'], pr: true },
+    { n: 'Amputação (todas)', c: ['0408050012', '0408050020', '0408020024', '0408020016', '0408060042'], pr: true }
+  ];
+  const SECOES = [
+    ['comp', 'Comparação entre patologias'], ['sexo', 'Por sexo'], ['idade', 'Por faixa etária'],
+    ['perfil', 'Perfil etário nos anos escolhidos'], ['letal', 'Letalidade hospitalar (internações)'],
+    ['resumo', 'Antes × depois: tabela com testes'], ['tabela', 'Tabela de dados ano a ano'], ['notas', 'Notas, fontes e como citar']
+  ];
+  const GRUPOS = { '20': [[1, 2], [3, 4], [5, 6], [7, 8], [9, 10]], ciclo: [[1, 2], [3, 4, 5, 6], [7, 8, 9, 10]], dec: [[1], [2], [3], [4], [5], [6], [7], [8], [9], [10]] };
+  const FXS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const ANOS = M.pre.concat(M.transicao, M.pos);
+  const T0 = M.transicao[0];
+  const PADRAO = M.pop && M.pop[2022] ? 2022 : +Object.keys(M.pop || { 0: 0 }).pop();
+  const temPop = !!(M.pop && Object.keys(M.pop).length);
+  const MAX_SERIES = 8, MAX_POR_PERIODO = 5;
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = (v, d = 0) => v == null || !isFinite(v) ? '–' : v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const fp = (p) => p == null || isNaN(p) ? '–' : p < 0.001 ? '<0,001' : fmt(p, 3);
+  const r1 = (v) => Math.round(v * 10) / 10;
+  const normal = (s) => s.toUpperCase().replace(/[.\s-]/g, '');
+  const ehProc = (c) => /^\d+$/.test(c);
+  const rotulo = (c) => ehProc(c) ? c : c.length > 3 ? c.slice(0, 3) + '.' + c.slice(3) : c;
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  function nomeCurto(c) {
+    const n = NOMES[c] || '';
+    if (!n) return '';
+    if (ehProc(c)) return n.charAt(0) + n.slice(1).toLowerCase();
+    return n.replace(/^[A-Z]\d{2}(\.\d)?\s+/, '');
+  }
+  function rotFx(i) {
+    const s = M.faixas[i - 1] || '';
+    if (/\+$/.test(s)) return String(+s.slice(0, -1)) + '+';
+    const [a, b] = s.split('-'); return `${+a}–${+b}`;
+  }
+  function rotGrupo(g) {
+    const lo = (Math.min(...g) - 1) * 10, mx = Math.max(...g);
+    return mx >= 10 ? `${lo}+` : `${lo}–${mx * 10 - 1}`;
+  }
+  const mesesDe = (a) => ((M.meses || {})[S.f] || {})[a] || 0;
+  const anosDe = (f) => ANOS.filter((a) => (((M.meses || {})[f] || {})[a] || 0) > 0);
+  const ultimoCompleto = (f) => { const c = anosDe(f).filter((a) => M.meses[f][a] >= 12); return c.length ? c[c.length - 1] : anosDe(f).slice(-1)[0]; };
+
+  // ---------- estado ----------
+  const S = {
+    f: M.fontes.includes('SIH') ? 'SIH' : M.fontes[0], t: 'DP', o: 'n', med: 'taxa',
+    series: [], sx: [1, 2], fx: FXS.slice(), a0: null, a1: null,
+    parcial: 'anual', sem2020: false, zero: true, grupo: '20', perfil: [],
+    secs: new Set(SECOES.map((s) => s[0])), titulo: '', obs: ''
+  };
+  if (S.f === 'SIM') S.t = 'CB';
+
+  function slotLivre() { for (let i = 0; i < MAX_SERIES; i++) if (!S.series.some((s) => s.slot === i)) return i; return -1; }
+  const encurta = (n) => n.length <= 22 ? n : n.slice(0, 21) + '…';
+  function nomePadrao(cods) {
+    if (cods.length === 1) { const c = cods[0], nm = nomeCurto(c); return nm ? `${rotulo(c)} ${nm}` : rotulo(c); }
+    return cods.map(rotulo).join(' + ');
+  }
+  const limpaNome = (s) => String(s).replace(/[~|]/g, '-').replace(/\s+/g, ' ').trim().slice(0, 80);
+  // nome: o do atalho, o digitado pela usuaria (renomeado) ou o da tabela CID/SIGTAP
+  function novaSerie(cods, nome, slot, renomeado) {
+    const n = limpaNome(nome || nomePadrao(cods));
+    return { slot, nome: n, cods, renomeado: !!renomeado, curto: nome || cods.length > 1 ? encurta(n) : rotulo(cods[0]) };
+  }
+  function adicionaSerie(cods, nome) {
+    cods = [...new Set(cods.map(normal).filter(Boolean).map((c) => /X$/.test(c) && c.length === 4 ? c.slice(0, 3) : c))];
+    if (!cods.length) return;
+    const chave = cods.slice().sort().join('+');
+    if (S.series.some((s) => s.cods.slice().sort().join('+') === chave)) { aviso('Essa patologia já está no relatório.'); return; }
+    const slot = slotLivre();
+    if (slot < 0) { aviso(`Máximo de ${MAX_SERIES} patologias por relatório (uma cor para cada).`); return; }
+    S.series.push(novaSerie(cods, nome, slot, false));
+  }
+  const serieValida = (s) => S.t === 'PR' ? s.cods.every(ehProc) : s.cods.every((c) => !ehProc(c));
+
+  // ---------- link (o endereco guarda as escolhas) ----------
+  function escreveHash() {
+    const p = new URLSearchParams();
+    p.set('f', S.f); p.set('t', S.t); if (S.f === 'SIH') p.set('o', S.o); p.set('m', S.med);
+    p.set('s', S.series.map((s) => `${s.slot}~${s.renomeado ? s.nome : ''}~${s.cods.join('+')}`).join('|'));
+    p.set('sx', S.sx.join('')); p.set('fx', S.fx.join('.')); p.set('a', `${S.a0}-${S.a1}`);
+    p.set('g', S.grupo); p.set('pa', S.perfil.join('.')); p.set('sec', [...S.secs].join('.'));
+    p.set('op', (S.zero ? 'z' : '') + (S.sem2020 ? 'n' : '') + (S.parcial === 'bruto' ? 'b' : ''));
+    if (S.titulo) p.set('ti', S.titulo);
+    if (S.obs) p.set('ob', S.obs);
+    const h = '#' + p.toString();
+    try { history.replaceState(null, '', h); } catch (e) { location.hash = h; }
+  }
+  function leHash() {
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (!h.get('s') && !h.get('f')) return false;
+    if (M.fontes.includes(h.get('f')) && TIPOS[h.get('f')]) S.f = h.get('f');
+    S.t = TIPOS[S.f].some(([v]) => v === h.get('t')) ? h.get('t') : TIPOS[S.f][0][0];
+    if (h.get('o') === 'ob') S.o = 'ob';
+    if (['taxa', 'padr', 'casos', 'indice'].includes(h.get('m'))) S.med = h.get('m');
+    S.series = [];
+    (h.get('s') || '').split('|').filter(Boolean).forEach((txt) => {
+      const [sl, nome, cs] = txt.split('~');
+      const cods = (cs || '').split('+').map(normal).filter(Boolean);
+      if (!cods.length || S.series.length >= MAX_SERIES) return;
+      let slot = +sl;
+      if (!(slot >= 0 && slot < MAX_SERIES) || S.series.some((s) => s.slot === slot)) slot = slotLivre();
+      const at = ATALHOS.find((a) => a.c.join('+') === cods.join('+'));
+      S.series.push(novaSerie(cods, nome || (at && at.n) || '', slot, !!nome));
+    });
+    const sx = (h.get('sx') || '').split('').map(Number).filter((v) => v === 1 || v === 2);
+    if (sx.length) S.sx = [...new Set(sx)].sort();
+    const fx = (h.get('fx') || '').split('.').map(Number).filter((v) => FXS.includes(v));
+    if (fx.length) S.fx = [...new Set(fx)].sort((a, b) => a - b);
+    const [a0, a1] = (h.get('a') || '').split('-').map(Number);
+    const av = anosDe(S.f);
+    if (av.includes(a0)) S.a0 = a0;
+    if (av.includes(a1)) S.a1 = a1;
+    if (GRUPOS[h.get('g')]) S.grupo = h.get('g');
+    if (h.has('pa')) S.perfil = (h.get('pa') || '').split('.').map(Number).filter((a) => ANOS.includes(a));
+    if (h.has('sec')) S.secs = new Set((h.get('sec') || '').split('.').filter((k) => SECOES.some((s) => s[0] === k)));
+    const op = h.get('op');
+    if (op != null) { S.zero = op.includes('z'); S.sem2020 = op.includes('n'); S.parcial = op.includes('b') ? 'bruto' : 'anual'; }
+    S.titulo = (h.get('ti') || '').slice(0, 200);
+    S.obs = (h.get('ob') || '').slice(0, 4000);
+    return true;
+  }
+
+  // ---------- controles ----------
+  function aviso(msg) { const av = $('aviso-sel'); av.hidden = !msg; av.textContent = msg || ''; }
+  $('s-fonte').innerHTML = M.fontes.filter((f) => TIPOS[f]).map((f) => `<option value="${f}">${NFONTE[f]}</option>`).join('');
+  $('atalhos').innerHTML = ATALHOS.map((a, i) => `<button class="bt" data-i="${i}">${esc(a.n)}</button>`).join('');
+  $('sexos').innerHTML = [[1, 'Homens'], [2, 'Mulheres']].map(([v, n]) => `<button class="tg" data-v="${v}">${n}</button>`).join('');
+  $('faixas').innerHTML = FXS.map((i) => `<button class="tg" data-v="${i}">${rotFx(i)}</button>`).join('');
+  const PRESETS = [['Todas', FXS], ['0–19', [1, 2]], ['20–59', [3, 4, 5, 6]], ['20–89', [3, 4, 5, 6, 7, 8, 9]], ['60+', [7, 8, 9, 10]]];
+  $('faixas-atalhos').innerHTML = PRESETS.map(([n], i) => `<button class="bt peq" data-i="${i}">${n}</button>`).join('');
+  $('secoes').innerHTML = SECOES.map(([k, n]) => `<label class="opc" data-k="${k}"><input type="checkbox" value="${k}"> <span>${n}</span></label>`).join('');
+
+  function preencheAnos() {
+    const av = anosDe(S.f);
+    if (!av.includes(S.a0)) S.a0 = av[0];
+    if (!av.includes(S.a1)) S.a1 = ultimoCompleto(S.f);
+    if (S.a0 > S.a1) [S.a0, S.a1] = [S.a1, S.a0];
+    const op = (a) => `<option value="${a}">${a}${mesesDe(a) < 12 ? ` (${mesesDe(a)} meses)` : ''}</option>`;
+    $('a0').innerHTML = av.map(op).join(''); $('a1').innerHTML = av.map(op).join('');
+    $('a0').value = S.a0; $('a1').value = S.a1;
+  }
+  function anosIntervalo() { return anosDe(S.f).filter((a) => a >= S.a0 && a <= S.a1); }
+  function perfilPadrao() {
+    const ok = anosIntervalo(), uc = ultimoCompleto(S.f);
+    const quer = [T0 - 1, T0 + 1, uc].filter((a, i, v) => ok.includes(a) && v.indexOf(a) === i);
+    return quer.length ? quer : [ok[0], ok[ok.length - 1]].filter((a, i, v) => a != null && v.indexOf(a) === i);
+  }
+
+  function sincroniza() {
+    $('s-fonte').value = S.f;
+    $('s-tipo').innerHTML = TIPOS[S.f].map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+    $('s-tipo').value = S.t;
+    $('l-conta').style.display = S.f === 'SIH' ? '' : 'none';
+    $('s-conta').value = S.o;
+    $('s-medida').value = S.med;
+    $('s-medida').querySelectorAll('option').forEach((o) => { o.disabled = !temPop && o.value !== 'casos'; });
+    $('s-parcial').value = S.parcial;
+    $('sem2020').checked = S.sem2020; $('zero').checked = S.zero;
+    $('s-grupo').value = S.grupo;
+    $('titulo').value = S.titulo; $('obs').value = S.obs;
+    preencheAnos();
+    $('sexos').querySelectorAll('.tg').forEach((b) => b.setAttribute('aria-pressed', S.sx.includes(+b.dataset.v)));
+    $('faixas').querySelectorAll('.tg').forEach((b) => b.setAttribute('aria-pressed', S.fx.includes(+b.dataset.v)));
+    const ok = anosIntervalo();
+    S.perfil = S.perfil.filter((a) => ok.includes(a));
+    $('perfil-anos').innerHTML = ok.map((a) => `<button class="tg" data-v="${a}" aria-pressed="${S.perfil.includes(a)}">${a}</button>`).join('');
+    $('secoes').querySelectorAll('label').forEach((l) => {
+      const k = l.dataset.k, inp = l.querySelector('input'), mot = motivoSecao(k);
+      inp.checked = S.secs.has(k); l.classList.toggle('off', !!mot); l.title = mot || '';
+    });
+    desenhaChips();
+    carregaIndice(S.f);
+  }
+  function motivoSecao(k) {
+    if (k === 'sexo' && S.sx.length < 2) return 'precisa dos dois sexos marcados';
+    if (k === 'idade' && grupos().length < 2) return 'precisa de duas ou mais faixas';
+    if (k === 'perfil' && (S.fx.length < 2 || !S.perfil.length)) return 'precisa de duas ou mais faixas e ao menos um ano';
+    if (k === 'letal' && S.f !== 'SIH') return 'só existe para internações (SIH)';
+    return '';
+  }
+
+  function desenhaChips() {
+    const box = $('chips'), inp = $('busca');
+    box.querySelectorAll('.chip').forEach((c) => c.remove());
+    S.series.forEach((s, i) => {
+      const el = document.createElement('span');
+      el.className = 'chip' + (serieValida(s) ? '' : ' inval');
+      el.title = (serieValida(s) ? '' : 'Ignorada neste critério. ') + s.cods.map(rotulo).join(', ');
+      const cor = document.createElement('i'); cor.className = 'cor'; cor.style.background = `var(--c${s.slot + 1})`;
+      const nm = document.createElement('button'); nm.className = 'nm'; nm.dataset.r = i; nm.textContent = s.nome; nm.title = 'Renomear';
+      const x = document.createElement('button'); x.className = 'x'; x.dataset.x = i; x.setAttribute('aria-label', 'remover ' + s.nome); x.textContent = '×';
+      el.append(cor, nm, x);
+      box.insertBefore(el, inp);
+    });
+    const inval = S.series.filter((s) => !serieValida(s));
+    if (inval.length) aviso(S.t === 'PR' ? 'Com o critério "procedimento" só valem códigos SIGTAP (10 dígitos). As patologias riscadas ficam fora.' : 'Códigos de procedimento só valem com o critério "Procedimento realizado". As patologias riscadas ficam fora.');
+    else if ((S.t === 'DQ' || S.t === 'CQ') && S.series.some((s) => s.cods.length > 1)) aviso('Em "qualquer diagnóstico/menção", um registro com dois dos códigos de uma mesma linha conta duas vezes.');
+    else aviso('');
+  }
+  $('chips').addEventListener('click', (e) => {
+    const x = e.target.closest('button[data-x]'), r = e.target.closest('button[data-r]');
+    if (x) { S.series.splice(+x.dataset.x, 1); desenhaChips(); agenda(); return; }
+    if (r) {
+      const s = S.series[+r.dataset.r], inp = document.createElement('input');
+      inp.type = 'text'; inp.value = s.nome; inp.setAttribute('aria-label', 'Novo nome');
+      r.replaceWith(inp); inp.focus(); inp.select();
+      let feito = false;
+      const fim = (salva) => {
+        if (feito) return; feito = true;
+        const v = limpaNome(inp.value);
+        if (salva && v && v !== s.nome) { s.nome = v; s.renomeado = true; s.curto = encurta(v); agenda(); }
+        desenhaChips();
+      };
+      inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); fim(true); } else if (ev.key === 'Escape') fim(false); });
+      inp.addEventListener('blur', () => fim(true));
+      return;
+    }
+    if (e.target === $('chips')) $('busca').focus();
+  });
+  $('atalhos').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    const a = ATALHOS[+b.dataset.i];
+    if (a.pr && S.t !== 'PR') { S.f = 'SIH'; S.t = 'PR'; }
+    else if (!a.pr && S.t === 'PR') S.t = 'DP';
+    adicionaSerie(a.c, a.n);
+    sincroniza(); agenda();
+  });
+
+  // busca com sugestoes
+  let sugAtiva = -1;
+  $('busca').addEventListener('input', () => {
+    const q = $('busca').value.trim(), ul = $('sug');
+    if (q.length < 2 || q.includes('+')) { ul.hidden = true; return; }
+    const ind = (INDICE[S.f] || {})[S.t] || {};
+    const qn = normal(q), ql = q.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const cods = Object.keys(ind);
+    const lista = cods.filter((c) => c.startsWith(qn) || nomeCurto(c).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(ql))
+      .sort((a, b) => ind[b] - ind[a]).slice(0, 14);
+    if (/^[A-Z]\d{2}$/.test(qn) && cods.some((c) => c.startsWith(qn) && c !== qn)) lista.unshift(qn + '*');
+    sugAtiva = -1;
+    ul.innerHTML = lista.map((c) => {
+      const grupo = c.endsWith('*'), cc = grupo ? c.slice(0, -1) : c;
+      const tot = grupo ? cods.filter((k) => k.startsWith(cc)).reduce((s, k) => s + ind[k], 0) : ind[c];
+      return `<li data-c="${esc(cc)}"><span class="c">${grupo ? esc(cc) + ' (todos)' : esc(rotulo(c))}</span><span class="n">${esc(grupo ? (nomeCurto(cc) || 'todos os subcódigos') : nomeCurto(c))}</span><span class="t">${fmt(tot)}</span></li>`;
+    }).join('') || `<li data-c="${esc(qn)}"><span class="c">${esc(q)}</span><span class="n">adicionar mesmo assim (sem registros nesta base)</span></li>`;
+    ul.hidden = false;
+  });
+  function confirmaBusca() {
+    const itens = [...$('sug').querySelectorAll('li')], txt = $('busca').value.trim();
+    if (sugAtiva >= 0 && itens[sugAtiva] && !$('sug').hidden) adicionaSerie([itens[sugAtiva].dataset.c]);
+    else if (txt.includes('+')) adicionaSerie(txt.split('+').map((c) => c.trim()));
+    else txt.split(/[,;\s]+/).filter(Boolean).forEach((c) => adicionaSerie([c]));
+    $('busca').value = ''; $('sug').hidden = true; desenhaChips(); agenda();
+  }
+  $('busca').addEventListener('keydown', (e) => {
+    const itens = [...$('sug').querySelectorAll('li')];
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault(); if (!itens.length) return;
+      sugAtiva = (sugAtiva + (e.key === 'ArrowDown' ? 1 : -1) + itens.length) % itens.length;
+      itens.forEach((li, i) => li.classList.toggle('ativo', i === sugAtiva));
+    } else if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); confirmaBusca(); }
+    else if (e.key === 'Escape') $('sug').hidden = true;
+  });
+  $('sug').addEventListener('mousedown', (e) => {
+    const li = e.target.closest('li'); if (!li) return;
+    e.preventDefault(); adicionaSerie([li.dataset.c]);
+    $('busca').value = ''; $('sug').hidden = true; desenhaChips(); agenda();
+  });
+  $('busca').addEventListener('blur', () => setTimeout(() => { $('sug').hidden = true; }, 150));
+
+  $('s-fonte').addEventListener('change', () => {
+    const antigo = S.f, ultAnt = ultimoCompleto(antigo);
+    S.f = $('s-fonte').value;
+    const eq = EQUIV[S.t];
+    S.t = TIPOS[S.f].some(([v]) => v === S.t) ? S.t : TIPOS[S.f].some(([v]) => v === eq) ? eq : TIPOS[S.f][0][0];
+    if (S.a1 === ultAnt) S.a1 = ultimoCompleto(S.f);
+    preencheAnos(); novoIntervalo();
+  });
+  $('s-tipo').addEventListener('change', () => { S.t = $('s-tipo').value; sincroniza(); agenda(); });
+  $('s-conta').addEventListener('change', () => { S.o = $('s-conta').value; agenda(); });
+  $('s-medida').addEventListener('change', () => { S.med = $('s-medida').value; agenda(); });
+  $('s-parcial').addEventListener('change', () => { S.parcial = $('s-parcial').value; agenda(); });
+  $('s-grupo').addEventListener('change', () => { S.grupo = $('s-grupo').value; sincroniza(); agenda(); });
+  $('sem2020').addEventListener('change', () => { S.sem2020 = $('sem2020').checked; agenda(); });
+  $('zero').addEventListener('change', () => { S.zero = $('zero').checked; agenda(); });
+  function novoIntervalo() {
+    const ok = anosIntervalo();
+    S.perfil = S.perfil.filter((a) => ok.includes(a));
+    if (!S.perfil.length) S.perfil = perfilPadrao();
+    sincroniza(); agenda();
+  }
+  $('a0').addEventListener('change', () => { S.a0 = +$('a0').value; if (S.a0 > S.a1) S.a1 = S.a0; novoIntervalo(); });
+  $('a1').addEventListener('change', () => { S.a1 = +$('a1').value; if (S.a1 < S.a0) S.a0 = S.a1; novoIntervalo(); });
+  $('sexos').addEventListener('click', (e) => {
+    const b = e.target.closest('.tg'); if (!b) return;
+    const v = +b.dataset.v, tem = S.sx.includes(v);
+    if (tem && S.sx.length === 1) return;
+    S.sx = tem ? S.sx.filter((x) => x !== v) : S.sx.concat(v).sort();
+    sincroniza(); agenda();
+  });
+  $('faixas').addEventListener('click', (e) => {
+    const b = e.target.closest('.tg'); if (!b) return;
+    const v = +b.dataset.v, tem = S.fx.includes(v);
+    if (tem && S.fx.length === 1) return;
+    S.fx = tem ? S.fx.filter((x) => x !== v) : S.fx.concat(v).sort((a, c) => a - c);
+    sincroniza(); agenda();
+  });
+  $('faixas-atalhos').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    S.fx = PRESETS[+b.dataset.i][1].slice(); sincroniza(); agenda();
+  });
+  $('perfil-anos').addEventListener('click', (e) => {
+    const b = e.target.closest('.tg'); if (!b) return;
+    const a = +b.dataset.v;
+    if (S.perfil.includes(a)) S.perfil = S.perfil.filter((x) => x !== a);
+    else {
+      const mesmo = S.perfil.filter((x) => (x < T0) === (a < T0) && x !== T0 && a !== T0);
+      if (a !== T0 && mesmo.length >= MAX_POR_PERIODO) { aviso(`No perfil etário cabem até ${MAX_POR_PERIODO} anos antes e ${MAX_POR_PERIODO} depois de 2020.`); return; }
+      S.perfil = S.perfil.concat(a).sort((x, y) => x - y);
+    }
+    sincroniza(); agenda();
+  });
+  $('secoes').addEventListener('change', (e) => {
+    const k = e.target.value; if (!k) return;
+    if (e.target.checked) S.secs.add(k); else S.secs.delete(k);
+    agenda();
+  });
+  let tTxt = null;
+  $('titulo').addEventListener('input', () => { S.titulo = $('titulo').value.slice(0, 200); cabecalho(); clearTimeout(tTxt); tTxt = setTimeout(escreveHash, 400); });
+  $('obs').addEventListener('input', () => { S.obs = $('obs').value.slice(0, 4000); cabecalho(); clearTimeout(tTxt); tTxt = setTimeout(escreveHash, 400); });
+
+  // ---------- calculo ----------
+  function chaves(f, t, cods) {
+    const ks = new Set(), todas = Object.keys(M.arquivos || {});
+    cods.forEach((c) => {
+      if (t === 'PR') {
+        if (!ehProc(c)) return;
+        const p = `${f}_PR_${c.slice(0, 4)}`;
+        todas.filter((k) => c.length >= 4 ? k === p : k.startsWith(`${f}_PR_${c}`)).forEach((k) => ks.add(k));
+      } else {
+        if (ehProc(c)) return;
+        const k = `${f}_${t}_${c[0]}`; if (k in (M.arquivos || {})) ks.add(k);
+      }
+    });
+    return [...ks];
+  }
+  const cacheAgg = {};
+  function agrega(f, t, cods) {           // agg[sexo][faixa][ano] = [internacoes ou obitos, obitos]
+    const chave = `${f}|${t}|${cods.join('+')}`;
+    if (cacheAgg[chave]) return cacheAgg[chave];
+    const agg = {};
+    chaves(f, t, cods).forEach((k) => linhas(k).forEach((l) => {
+      if (!cods.some((c) => l[0].startsWith(c))) return;
+      const porS = agg[l[2]] || (agg[l[2]] = {}), porF = porS[l[3]] || (porS[l[3]] = {});
+      const v = porF[l[1]] || (porF[l[1]] = [0, 0]);
+      v[0] += l[4]; v[1] += l[5];
+    }));
+    return (cacheAgg[chave] = agg);
+  }
+  const val = (agg, s, f, a, col) => { const v = agg[s] && agg[s][f] && agg[s][f][a]; return v ? v[col] : 0; };
+  const popDe = (a, s, f) => { const p = M.pop && M.pop[a]; return p ? ((p[s === 1 ? 'M' : 'F'] || [])[f - 1] || 0) : 0; };
+  const colConta = () => S.f === 'SIH' && S.o === 'ob' ? 1 : 0;
+
+  function ponto(agg, sxs, fxs, a, med, col) {
+    const m = mesesDe(a); if (!m) return null;
+    let casos = 0, pop = 0;
+    sxs.forEach((s) => fxs.forEach((f) => { casos += val(agg, s, f, a, col); pop += popDe(a, s, f); }));
+    const frac = Math.min(m, 12) / 12, parcial = m < 12;
+    let v = null;
+    if (med === 'casos') v = parcial && S.parcial === 'anual' ? casos / frac : casos;
+    else if (med === 'taxa') v = pop > 0 ? casos / (pop * frac) * 1e6 : null;
+    else {                                       // padronizada (metodo direto) e indice
+      let soma = 0, pesos = 0;
+      sxs.forEach((s) => fxs.forEach((f) => {
+        const ps = popDe(PADRAO, s, f), pa = popDe(a, s, f);
+        if (ps > 0 && pa > 0) { soma += ps * val(agg, s, f, a, col) / (pa * frac) * 1e6; pesos += ps; }
+      }));
+      v = pesos > 0 ? soma / pesos : null;
+    }
+    return { a, v, casos, pop, m, parcial };
+  }
+  function anosBase() {
+    const b = R.anos.filter((a) => a < T0 && mesesDe(a) >= 12);
+    return b.length ? b : R.anos.slice(0, 1);
+  }
+  function rotBase() { const b = anosBase(); return b.length > 1 ? `${b[0]}–${b[b.length - 1]}` : `${b[0]}`; }
+  function serie(agg, sxs, fxs, med, col, manter2020) {
+    const pts = R.anos.map((a) => ponto(agg, sxs, fxs, a, med, col));
+    if (med === 'indice') {
+      const bs = anosBase(), vs = pts.filter((p) => p && bs.includes(p.a) && p.v != null).map((p) => p.v);
+      const base = vs.length ? vs.reduce((s, x) => s + x, 0) / vs.length : null;
+      pts.forEach((p) => { if (p) { p.bruto = p.v; p.v = base > 0 && p.v != null ? p.v / base * 100 : null; } });
+    }
+    if (S.sem2020 && !manter2020) pts.forEach((p) => { if (p && M.transicao.includes(p.a)) p.v = null; });
+    return pts;
+  }
+  function letalidade(agg, sxs, fxs) {
+    return R.anos.map((a) => {
+      const m = mesesDe(a); if (!m) return null;
+      let n = 0, ob = 0;
+      sxs.forEach((s) => fxs.forEach((f) => { n += val(agg, s, f, a, 0); ob += val(agg, s, f, a, 1); }));
+      const v = n > 0 && !(S.sem2020 && M.transicao.includes(a)) ? ob / n * 100 : null;
+      return { a, v, casos: ob, n, m, parcial: m < 12 };
+    });
+  }
+  function grupos() {
+    return (GRUPOS[S.grupo] || GRUPOS['20']).map((g) => g.filter((f) => S.fx.includes(f))).filter((g) => g.length)
+      .map((g) => ({ fxs: g, rot: rotGrupo(g) }));
+  }
+
+  // Antes x depois: Poisson com um intercepto por estrato de sexo x faixa (taxa ajustada por idade e sexo),
+  // quasi-Poisson, p pela t (mesmo metodo de estat.js). Serie interrompida com todos os anos completos.
+  function testa(agg, sxs, fxs, col) {
+    const anosOk = R.anos.filter((a) => !M.transicao.includes(a) && mesesDe(a) >= 12);
+    const J = E.janela(anosOk, M.pre, M.pos, M.simetrico !== 0);
+    const r = { J, ok: false };
+    const soma = (anos) => { let c = 0, x = 0; anos.forEach((a) => sxs.forEach((s) => fxs.forEach((f) => { c += val(agg, s, f, a, col); x += popDe(a, s, f); }))); return [c, x]; };
+    const [cpre, xpre] = soma(J.pre), [cpos, xpos] = soma(J.pos);
+    r.mediaPre = J.pre.length ? cpre / J.pre.length : null; r.mediaPos = J.pos.length ? cpos / J.pos.length : null;
+    r.taxaPre = xpre > 0 ? cpre / xpre * 1e6 : null; r.taxaPos = xpos > 0 ? cpos / xpos * 1e6 : null;
+    r.var = r.taxaPre > 0 && r.taxaPos != null ? (r.taxaPos / r.taxaPre - 1) * 100 : null;
+    if (!temPop || J.pre.length < 3 || J.pos.length < 3 || cpre === 0) return r;
+    const estratos = (anos) => {
+      const out = [];
+      sxs.forEach((s) => fxs.forEach((f) => {
+        let tot = 0, ok = true;
+        anos.forEach((a) => { tot += val(agg, s, f, a, col); if (!(popDe(a, s, f) > 0)) ok = false; });
+        if (tot > 0 && ok) out.push([s, f]);
+      }));
+      return out;
+    };
+    const janela = J.pre.concat(J.pos), eA = estratos(janela), k = eA.length;
+    const X = [], y = [], off = [];
+    janela.forEach((a) => eA.forEach(([s, f], j) => {
+      const l = new Array(k + 1).fill(0); l[j] = 1; l[k] = M.pos.includes(a) ? 1 : 0;
+      X.push(l); y.push(val(agg, s, f, a, col)); off.push(Math.log(popDe(a, s, f)));
+    }));
+    const A = k ? E.glmPoisson(X, y, off) : { ok: false };
+    if (!A.ok) return r;
+    let se = Math.sqrt(A.V[k][k]), q = E.tQuantil(0.975, A.df);
+    Object.assign(r, { ok: true, rr: Math.exp(A.b[k]), rrInf: Math.exp(A.b[k] - q * se), rrSup: Math.exp(A.b[k] + q * se), p: E.tPvalor(A.b[k] / se, A.df) });
+    const eB = estratos(anosOk), kb = eB.length, X2 = [], y2 = [], off2 = [];
+    anosOk.forEach((a) => eB.forEach(([s, f], j) => {
+      const t = a - T0, d = M.pos.includes(a) ? 1 : 0, l = new Array(kb + 3).fill(0);
+      l[j] = 1; l[kb] = t; l[kb + 1] = d; l[kb + 2] = d * t;
+      X2.push(l); y2.push(val(agg, s, f, a, col)); off2.push(Math.log(popDe(a, s, f)));
+    }));
+    const B = kb ? E.glmPoisson(X2, y2, off2) : { ok: false };
+    if (B.ok && B.df >= 1) {
+      q = E.tQuantil(0.975, B.df);
+      const est = B.b[kb + 1] + B.b[kb + 2], s2 = Math.sqrt(B.V[kb + 1][kb + 1] + B.V[kb + 2][kb + 2] + 2 * B.V[kb + 1][kb + 2]);
+      Object.assign(r, { tend: 100 * (Math.exp(B.b[kb]) - 1), salto: Math.exp(est), saltoInf: Math.exp(est - q * s2), saltoSup: Math.exp(est + q * s2), pSalto: E.tPvalor(est / s2, B.df) });
+    }
+    return r;
+  }
+
+  // ---------- texto ----------
+  const nomeConta = () => S.f === 'SIM' ? 'óbitos' : S.o === 'ob' ? 'óbitos hospitalares' : 'internações';
+  const nomeTipo = () => (TIPOS[S.f].find(([v]) => v === S.t) || [, ''])[1];
+  function unidade(med) {
+    const b = nomeConta();
+    if (med === 'casos') return `Número de ${b}` + (R.parcial.length && S.parcial === 'anual' ? ' (ano incompleto anualizado)' : '');
+    if (med === 'taxa') return `${cap(b)} por milhão de habitantes`;
+    if (med === 'padr') return `${cap(b)} por milhão, padronizada por idade e sexo (população padrão: Brasil ${PADRAO})`;
+    return `Índice da taxa padronizada por idade e sexo (média ${rotBase()} = 100)`;
+  }
+  const txtSexo = (sx) => sx.length === 2 ? 'homens e mulheres' : sx[0] === 1 ? 'homens' : 'mulheres';
+  function txtIdade(fx) {
+    if (fx.length === 10) return 'todas as idades';
+    const cont = fx.every((v, i) => i === 0 || v === fx[i - 1] + 1);
+    if (cont) return fx[fx.length - 1] === 10 ? `${(fx[0] - 1) * 10} anos ou mais` : `${(fx[0] - 1) * 10} a ${fx[fx.length - 1] * 10 - 1} anos`;
+    return fx.map(rotFx).join(', ') + ' anos';
+  }
+  const txtAnos = () => `${R.anos[0]}–${R.anos[R.anos.length - 1]}`;
+  function fmtMed(med) {
+    if (med === 'casos') return (v) => fmt(v, 0);
+    if (med === 'indice') return (v) => fmt(v, 1);
+    return (v) => fmt(v, Math.abs(v) < 10 ? 2 : 1);
+  }
+  function casasDe(passo) { let d = 0; while (d < 4 && Math.abs(passo * 10 ** d - Math.round(passo * 10 ** d)) > 1e-7) d++; return d; }
+  function fmtEixo(v, passo, maxAbs, suf) {
+    if (Math.abs(v) < 1e-12) return '0' + (suf || '');
+    if (maxAbs >= 1e6) return fmt(v / 1e6, casasDe(passo / 1e6)) + ' mi';
+    if (maxAbs >= 1e4) return fmt(v / 1e3, casasDe(passo / 1e3)) + ' mil';
+    return fmt(v, casasDe(passo)) + (suf || '');
+  }
+  function passoBonito(faixa, n) {
+    const bruto = faixa / n, p = Math.pow(10, Math.floor(Math.log10(bruto))), f = bruto / p;
+    return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
+  }
+
+  // ---------- graficos de linha (SVG puro) ----------
+  const poli = (x, y, k, pts) => `<path d="M${pts.map(([a, b]) => `${r1(x + a * k)},${r1(y + b * k)}`).join('L')}Z"/>`;
+  const FORMAS = [
+    (x, y, k = 1) => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(4.4 * k)}"/>`,
+    (x, y, k = 1) => { const h = 3.9 * k; return `<rect x="${r1(x - h)}" y="${r1(y - h)}" width="${r1(2 * h)}" height="${r1(2 * h)}" rx="${r1(k)}"/>`; },
+    (x, y, k = 1) => poli(x, y, k, [[0, -5.6], [5, 3.4], [-5, 3.4]]),
+    (x, y, k = 1) => poli(x, y, k, [[0, -5.5], [5.5, 0], [0, 5.5], [-5.5, 0]]),
+    (x, y, k = 1) => poli(x, y, k, [[0, 5.6], [5, -3.4], [-5, -3.4]]),
+    (x, y, k = 1) => poli(x, y, k, [[0, -5.2], [4.5, -2.6], [4.5, 2.6], [0, 5.2], [-4.5, 2.6], [-4.5, -2.6]]),
+    (x, y, k = 1) => poli(x, y, k, [[-1.8, -5], [1.8, -5], [1.8, -1.8], [5, -1.8], [5, 1.8], [1.8, 1.8], [1.8, 5], [-1.8, 5], [-1.8, 1.8], [-5, 1.8], [-5, -1.8], [-1.8, -1.8]]),
+    (x, y, k = 1) => poli(x, y, k, [[0, -5.4], [5.2, -1.7], [3.2, 4.4], [-3.2, 4.4], [-5.2, -1.7]])
+  ];
+  function chave(cor, marca, trac) {
+    return `<svg class="ch" viewBox="0 0 26 12" aria-hidden="true"><line x1="1" x2="25" y1="6" y2="6" stroke="${cor}" stroke-width="2"${trac ? ' stroke-dasharray="4 3"' : ''}/>` +
+      `<g fill="${trac ? 'var(--surface-1)' : cor}" stroke="${trac ? cor : 'var(--surface-1)'}" stroke-width="1.5">${FORMAS[marca % 8](13, 6, 0.85)}</g></svg>`;
+  }
+  function legenda(series) {
+    if (series.length < 2) return '';
+    return '<div class="legenda">' + series.map((s) => `<span>${chave(s.cor, s.marca, s.tracejada)}${esc(s.nome)}</span>`).join('') + '</div>';
+  }
+  let modoImpressao = false;
+  function dims(box) {
+    const duas = !!box.closest('.figs.duas');
+    if (modoImpressao) return duas ? { W: 342, H: 215 } : { W: 700, H: 265 };
+    const W = Math.max(280, Math.floor(box.clientWidth || 600));
+    return { W, H: duas ? Math.round(Math.min(270, Math.max(210, W * 0.62))) : Math.round(Math.min(340, Math.max(230, W * 0.42))) };
+  }
+  const okp = (p) => p && p.v != null && isFinite(p.v);
+
+  function grafico(box, o) {
+    const { W, H } = dims(box);
+    const series = o.series.filter((s) => s.pts.some(okp));
+    if (!series.length) { box.innerHTML = '<p class="vazio">Sem registros para esta seleção.</p>'; return; }
+    const vals = series.flatMap((s) => s.pts.filter(okp).map((p) => p.v));
+    const vmin = Math.min(...vals);
+    let lo = vmin, hi = Math.max(...vals);
+    const zero = S.zero && vmin >= 0;
+    if (zero) lo = 0;
+    if (hi - lo < 1e-12) { if (hi === 0) hi = 1; else { hi *= 1.1; if (!zero) lo *= 0.9; } }
+    else if (!zero) { const pad = (hi - lo) * 0.08; lo -= pad; hi += pad; if (vmin >= 0 && lo < 0) lo = 0; }
+    const passo = passoBonito(hi - lo, H < 240 ? 4 : 5);
+    const y0 = Math.floor(lo / passo + 1e-9) * passo, y1 = Math.ceil(hi / passo - 1e-9) * passo;
+    const ticks = []; for (let k = 0; y0 + k * passo <= y1 + passo * 1e-6; k++) ticks.push(y0 + k * passo);
+    const maxAbs = Math.max(Math.abs(y0), Math.abs(y1));
+    const rotY = ticks.map((v) => fmtEixo(v, passo, maxAbs, o.suf));
+    const n = o.xs.length;
+    // rotulos no fim das linhas: so quando ha espaco e a linha chega ao ultimo ponto
+    const cand = W >= 460 ? series.filter((s) => okp(s.pts[n - 1])).map((s) => ({ txt: s.curto, val: o.fmtV(s.pts[n - 1].v), v: s.pts[n - 1].v })) : [];
+    const mr = cand.length ? Math.min(W * 0.3, Math.max(...cand.map((c) => (c.txt.length + c.val.length + 1) * 6.1)) + 12) : 12;
+    const ml = Math.max(...rotY.map((t) => t.length)) * 6.3 + 12;
+    const mt = 8, mb = 24, pw = W - ml - mr, ph = H - mt - mb, bw = pw / n;
+    const X = (i) => ml + bw * (i + 0.5);
+    const Y = (v) => mt + ph * (1 - (v - y0) / (y1 - y0));
+    let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria)}">`;
+    if (o.banda2020) { const i = o.xs.indexOf(T0); if (i >= 0) g += `<rect x="${r1(X(i) - bw / 2)}" y="${mt}" width="${r1(bw)}" height="${r1(ph)}" fill="var(--banda)"/>`; }
+    ticks.forEach((v, k) => {
+      const yy = r1(Y(v));
+      g += `<line x1="${r1(ml)}" x2="${r1(W - mr)}" y1="${yy}" y2="${yy}" stroke="${Math.abs(v) < 1e-12 ? 'var(--eixo)' : 'var(--grid)'}" stroke-width="1"/>`;
+      g += `<text x="${r1(ml - 6)}" y="${r1(yy + 3.6)}" text-anchor="end">${esc(rotY[k])}</text>`;
+    });
+    const largX = Math.max(...o.xrot.map((t) => t.length)) * 6.2 + 8, salto = Math.max(1, Math.ceil(largX / bw));
+    o.xrot.forEach((t, i) => { if ((n - 1 - i) % salto === 0) g += `<text x="${r1(X(i))}" y="${H - 7}" text-anchor="middle">${esc(t)}</text>`; });
+    series.forEach((s) => {
+      let sol = '', tra = '', fim = -2;
+      for (let i = 0; i < n - 1; i++) {
+        const a = s.pts[i], b = s.pts[i + 1];
+        if (!okp(a) || !okp(b)) continue;
+        if (s.tracejada || a.parcial || b.parcial) { tra += `M${r1(X(i))},${r1(Y(a.v))}L${r1(X(i + 1))},${r1(Y(b.v))}`; continue; }
+        if (fim !== i) sol += `M${r1(X(i))},${r1(Y(a.v))}`;
+        sol += `L${r1(X(i + 1))},${r1(Y(b.v))}`; fim = i + 1;
+      }
+      if (sol) g += `<path d="${sol}" fill="none" stroke="${s.cor}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+      if (tra) g += `<path d="${tra}" fill="none" stroke="${s.cor}" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round"/>`;
+    });
+    series.forEach((s) => {
+      let cheio = '', oco = '';
+      s.pts.forEach((p, i) => { if (!okp(p)) return; const f = FORMAS[s.marca % 8](X(i), Y(p.v)); if (s.tracejada || p.parcial) oco += f; else cheio += f; });
+      if (cheio) g += `<g fill="${s.cor}" stroke="var(--surface-1)" stroke-width="2">${cheio}</g>`;
+      if (oco) g += `<g fill="var(--surface-1)" stroke="${s.cor}" stroke-width="2">${oco}</g>`;
+    });
+    if (cand.length) {
+      cand.forEach((c) => { c.y = Y(c.v); });
+      cand.sort((a, b) => a.y - b.y);
+      const postos = [];
+      cand.forEach((c) => { if (postos.every((p) => Math.abs(p.y - c.y) >= 12.5)) postos.push(c); });
+      postos.forEach((c) => { g += `<text class="fim" x="${r1(X(n - 1) + 9)}" y="${r1(c.y + 3.6)}"><tspan class="fn">${esc(c.txt)}</tspan> <tspan class="fv">${esc(c.val)}</tspan></text>`; });
+    }
+    g += `<line class="mira" x1="0" x2="0" y1="${mt}" y2="${r1(mt + ph)}" stroke="var(--text-muted)" stroke-width="1" visibility="hidden" pointer-events="none"/>`;
+    g += `<rect class="alvo" x="${r1(ml)}" y="${mt}" width="${r1(pw)}" height="${r1(ph)}" fill="transparent"/></svg>`;
+    box.innerHTML = g;
+    const svg = box.firstChild, mira = svg.querySelector('.mira'), alvo = svg.querySelector('.alvo');
+    const mostra = (e) => {
+      const rc = svg.getBoundingClientRect(), px = (e.clientX - rc.left) * W / rc.width;
+      const i = Math.max(0, Math.min(n - 1, Math.floor((px - ml) / bw)));
+      mira.setAttribute('x1', r1(X(i))); mira.setAttribute('x2', r1(X(i))); mira.setAttribute('visibility', 'visible');
+      dica(e, o.xdica(i), series.map((s) => ({ cor: s.cor, nome: s.nome, p: s.pts[i] })), o);
+    };
+    alvo.addEventListener('pointermove', mostra);
+    alvo.addEventListener('pointerdown', mostra);
+    alvo.addEventListener('pointerleave', () => { mira.setAttribute('visibility', 'hidden'); escondeDica(); });
+  }
+
+  const DICA = $('dica');
+  function dica(e, titulo, itens, o) {
+    DICA.replaceChildren();
+    const h = document.createElement('div'); h.className = 'dt'; h.textContent = titulo; DICA.appendChild(h);
+    itens.forEach((it) => {
+      const l = document.createElement('div'); l.className = 'dl';
+      const k = document.createElement('i'); k.className = 'lk'; k.style.background = it.cor;
+      const b = document.createElement('b'); b.textContent = okp(it.p) ? o.fmtV(it.p.v) : '–';
+      const sp = document.createElement('span'); sp.textContent = it.nome + (it.p && o.extra ? o.extra(it.p) : '');
+      l.append(k, b, sp); DICA.appendChild(l);
+    });
+    let x = e.clientX + 14;
+    if (x + DICA.offsetWidth > innerWidth - 8) x = Math.max(8, e.clientX - DICA.offsetWidth - 14);
+    let y = e.clientY + 12;
+    if (y + DICA.offsetHeight > innerHeight - 8) y = Math.max(8, e.clientY - DICA.offsetHeight - 12);
+    DICA.style.left = x + 'px'; DICA.style.top = y + 'px'; DICA.style.opacity = 1;
+  }
+  function escondeDica() { DICA.style.opacity = 0; }
+  document.addEventListener('scroll', escondeDica, { passive: true });
+
+  // ---------- montagem do relatorio ----------
+  let R = null, GRAFS = [], nFig = 0, nTab = 0;
+  const corSerie = (s) => `var(--c${s.slot + 1})`;
+  function rampa(pref, n, k) {
+    if (k <= 0) return [];
+    if (k === 1) return [`var(--${pref}${Math.ceil(n / 2)})`];
+    return Array.from({ length: k }, (_, i) => `var(--${pref}${1 + Math.round(i * (n - 1) / (k - 1))})`);
+  }
+  const coresIdade = (k) => k <= 6 ? rampa('ida', 6, k) : rampa('idd', 10, k);
+  function coresAnos(anos) {
+    const pre = anos.filter((a) => a < T0), pos = anos.filter((a) => a > T0);
+    const cp = rampa('pre', 5, pre.length), cq = rampa('pos', 5, pos.length);
+    return anos.map((a) => a < T0 ? cp[pre.indexOf(a)] : a > T0 ? cq[pos.indexOf(a)] : 'var(--a2020)');
+  }
+  function xdicaAno(i) {
+    const a = R.anos[i], m = mesesDe(a);
+    return `${a}` + (M.transicao.includes(a) ? ' · início da pandemia' : '') + (m < 12 ? ` · ${m} de 12 meses` + (S.med === 'casos' && S.parcial === 'anual' ? ' (anualizado)' : '') : '');
+  }
+  function extraMed(p) {
+    if (S.med === 'casos') return p.parcial && S.parcial === 'anual' ? ` · ${fmt(p.casos)} registrados` : '';
+    return ` · ${fmt(p.casos)} casos`;
+  }
+  function figura(sec, pat, titulo, sub, series, larga, o) {
+    nFig++;
+    const id = `g${nFig}`;
+    GRAFS.push({ id, sec, fig: nFig, pat, o: Object.assign({ series, larga }, o) });
+    return `<figure class="fig"><figcaption><b>Figura ${nFig}.</b> ${esc(titulo)}</figcaption>` +
+      (sub ? `<p class="fsub">${esc(sub)}</p>` : '') + legenda(series) + `<div class="graf" id="${id}"></div></figure>`;
+  }
+  // corpo: texto (tabelas) ou lista de figuras. O titulo da secao e a primeira linha de figuras
+  // ficam num bloco que nao se divide entre paginas na impressao.
+  function secao(k, titulo, desc, corpo, duas) {
+    const cab = `<h2>${esc(titulo)}</h2>${desc ? `<p class="sdesc">${desc}</p>` : ''}`;
+    if (!Array.isArray(corpo)) return `<section class="cartao sec" data-sec="${k}">${cab}${corpo}</section>`;
+    const n = duas ? 2 : 1, cls = `figs${duas ? ' duas' : ''}`;
+    const resto = corpo.slice(n).join('');
+    return `<section class="cartao sec" data-sec="${k}"><div class="manter">${cab}<div class="${cls}">${corpo.slice(0, n).join('')}</div></div>` +
+      (resto ? `<div class="${cls} cont">${resto}</div>` : '') + '</section>';
+  }
+  const baseAnos = () => ({ xs: R.anos, xrot: R.anos.map(String), banda2020: true, xdica: xdicaAno });
+
+  function cabecalho() {
+    if (!R) return;
+    const nomes = R.series.map((s) => s.nome);
+    $('r-titulo').textContent = S.titulo || (nomes.length ? `Relatório: ${nomes.slice(0, 4).join(', ')}${nomes.length > 4 ? ' e outras' : ''}` : 'Relatório');
+    $('r-sub').textContent = `${NFONTE[S.f]} · ${nomeTipo()} · Brasil · ${txtAnos()}`;
+    const hoje = new Date().toLocaleDateString('pt-BR');
+    const itens = [
+      ['O que conta', `${cap(nomeConta())} (${nomeTipo().toLowerCase()})`],
+      ['Medida', unidade(S.med)],
+      ['Sexo', cap(txtSexo(S.sx))],
+      ['Idade', cap(txtIdade(S.fx))],
+      ['Período', txtAnos() + (R.parcial.length ? ` (${R.parcial.map((a) => `${a}: ${mesesDe(a)} de 12 meses`).join('; ')})` : '')],
+      ['Patologias', R.series.map((s) => `${s.nome}: ${s.cods.map(rotulo).join(', ')}`).join(' · ') || '–'],
+      ['Dados', `DATASUS e IBGE, processados em ${M.gerado} · relatório gerado em ${hoje}`]
+    ];
+    $('r-filtros').innerHTML = itens.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
+    $('r-obs').hidden = !S.obs.trim(); $('r-obs').textContent = S.obs.trim();
+  }
+
+  function monta() {
+    const col = colConta(), fmtV = fmtMed(S.med), uni = unidade(S.med), quem = `${txtSexo(S.sx)} · ${txtIdade(S.fx)}`;
+    GRAFS = []; nFig = 0; nTab = 0;
+    let h = '', num = 0;
+    const tem = (k) => S.secs.has(k) && !motivoSecao(k);
+    if (!R.series.length) {
+      $('r-corpo').innerHTML = '<section class="cartao"><p class="vazio">Escolha ao menos uma patologia válida para o critério.</p></section>';
+      return;
+    }
+    if (tem('comp')) {
+      const ser = R.series.map((s) => ({ nome: s.nome, curto: s.curto, cor: corSerie(s), marca: s.slot, pts: serie(s.agg, S.sx, S.fx, S.med, col) }));
+      h += secao('comp', `${++num}. ${R.series.length > 1 ? 'Comparação entre patologias' : 'Evolução ano a ano'}`, `${R.series.length > 1 ? 'Uma linha por patologia, somando' : 'Soma de'} ${esc(quem)}. A faixa cinza marca 2020, o início da pandemia.`,
+        [figura('comp', '', R.series.length > 1 ? `${uni}, por patologia` : `${uni}: ${R.series[0].nome}`, `${cap(quem)} · ${txtAnos()}`, ser, true, Object.assign(baseAnos(), { fmtV, extra: extraMed, aria: `${uni} por patologia` }))], false);
+    }
+    if (tem('sexo')) {
+      const c = [];
+      R.series.forEach((s) => {
+        const ser = [[1, 'Homens'], [2, 'Mulheres']].map(([sx, nm], i) => ({ nome: nm, curto: nm, cor: `var(--sx${sx})`, marca: i, pts: serie(s.agg, [sx], S.fx, S.med, col) }));
+        c.push(figura('sexo', s.nome, `${s.nome}: homens e mulheres`, `${uni} · ${txtIdade(S.fx)} · ${txtAnos()}`, ser, false, Object.assign(baseAnos(), { fmtV, extra: extraMed, aria: `${s.nome} por sexo` })));
+      });
+      h += secao('sexo', `${++num}. Por sexo`, 'Uma figura por patologia, com homens e mulheres na mesma escala de taxa (população do mesmo sexo).', c, R.series.length > 1);
+    }
+    if (tem('idade')) {
+      const gs = grupos(), cores = coresIdade(gs.length);
+      const c = [];
+      R.series.forEach((s) => {
+        const ser = gs.map((g, i) => ({ nome: `${g.rot} anos`, curto: g.rot, cor: cores[i], marca: i, pts: serie(s.agg, S.sx, g.fxs, S.med, col) }));
+        c.push(figura('idade', s.nome, `${s.nome}: por faixa etária`, `${uni} · ${txtSexo(S.sx)} · ${txtAnos()}`, ser, gs.length > 5, Object.assign(baseAnos(), { fmtV, extra: extraMed, aria: `${s.nome} por faixa etária` })));
+      });
+      h += secao('idade', `${++num}. Por faixa etária`, 'Uma figura por patologia, com uma linha por faixa etária (do verde claro, mais jovem, ao escuro, mais velho). Cada taxa usa a população da própria faixa.', c, gs.length <= 5 && R.series.length > 1);
+    }
+    if (tem('perfil')) {
+      const anosP = S.perfil.filter((a) => R.anos.includes(a)), cores = coresAnos(anosP), fxs = S.fx;
+      const c = [];
+      R.series.forEach((s) => {
+        const porFx = fxs.map((f) => serie(s.agg, S.sx, [f], S.med, col, true));
+        const ser = anosP.map((a, i) => {
+          const j = R.anos.indexOf(a), m = mesesDe(a);
+          return { nome: `${a}${a < T0 ? ' (antes)' : a > T0 ? ' (depois)' : ' (pandemia)'}${m < 12 ? ` · ${m} meses` : ''}`, curto: String(a), cor: cores[i], marca: i, tracejada: m < 12,
+            pts: porFx.map((pts) => pts[j] && Object.assign({}, pts[j], { parcial: false })) };
+        });
+        c.push(figura('perfil', s.nome, `${s.nome}: perfil etário`, `${uni} · ${txtSexo(S.sx)} · anos ${anosP.join(', ')}`, ser, anosP.length > 4,
+          { xs: fxs, xrot: fxs.map(rotFx), banda2020: false, xdica: (i) => `${rotFx(fxs[i])} anos`, fmtV, extra: extraMed, aria: `${s.nome}: perfil etário` }));
+      });
+      h += secao('perfil', `${++num}. Perfil etário nos anos escolhidos`, 'Eixo horizontal: faixas etárias. Uma linha por ano: tons de azul antes de 2020, cinza em 2020 e tons de laranja depois. Linha tracejada = ano incompleto.', c, anosP.length <= 4 && R.series.length > 1);
+    }
+    if (tem('letal')) {
+      const ser = R.series.map((s) => ({ nome: s.nome, curto: s.curto, cor: corSerie(s), marca: s.slot, pts: letalidade(s.agg, S.sx, S.fx) }));
+      h += secao('letal', `${++num}. Letalidade hospitalar`, `Óbitos durante a internação ÷ internações × 100, em ${esc(quem)}. Mede a gravidade dos casos internados, não a mortalidade da população.`,
+        [figura('letal', '', R.series.length > 1 ? 'Letalidade hospitalar (%), por patologia' : `Letalidade hospitalar (%): ${R.series[0].nome}`, `${cap(quem)} · ${txtAnos()}`, ser, true,
+          Object.assign(baseAnos(), { fmtV: (v) => fmt(v, 1) + '%', suf: '%', extra: (p) => ` · ${fmt(p.casos)} óbitos em ${fmt(p.n)} internações`, aria: 'Letalidade hospitalar por patologia' }))], false);
+    }
+    if (tem('resumo')) h += secao('resumo', `${++num}. Antes × depois da pandemia`, '', resumo(col), null);
+    if (tem('tabela')) h += secao('tabela', `${++num}. Dados ano a ano`, '', tabela(col), null);
+    if (tem('notas')) h += secao('notas', `${++num}. Notas, fontes e como citar`, '', notas(), null);
+    $('r-corpo').innerHTML = h || '<section class="cartao"><p class="vazio">Marque ao menos uma parte do relatório no passo 4.</p></section>';
+    desenhaGraficos();
+  }
+  function desenhaGraficos() { GRAFS.forEach((g) => { const el = $(g.id); if (el) grafico(el, g.o); }); }
+
+  function resumo(col) {
+    if (!E) return '<p class="vazio">Estatística indisponível (estat.js não carregou).</p>';
+    const linhasT = [];
+    const gs = grupos();
+    R.series.forEach((s) => {
+      linhasT.push({ s, grupo: 'Total', sub: false, r: testa(s.agg, S.sx, S.fx, col) });
+      if (S.sx.length === 2) [[1, 'Homens'], [2, 'Mulheres']].forEach(([sx, nm]) => linhasT.push({ s, grupo: nm, sub: true, r: testa(s.agg, [sx], S.fx, col) }));
+      if (gs.length > 1) gs.forEach((g) => linhasT.push({ s, grupo: `${g.rot} anos`, sub: true, r: testa(s.agg, S.sx, g.fxs, col) }));
+    });
+    const hA = E.holm(linhasT.map((l) => l.r.ok ? l.r.p : null)), hB = E.holm(linhasT.map((l) => l.r.pSalto ?? null));
+    const J = linhasT.length ? linhasT[0].r.J : { pre: [], pos: [] };
+    const per = (v) => v.length ? (v.length > 1 ? `${v[0]}–${v[v.length - 1]}` : `${v[0]}`) : '–';
+    const ic = (a, b, c) => a == null || !isFinite(a) ? '–' : `${fmt(a, 2)} (${fmt(b, 2)}–${fmt(c, 2)})`;
+    const corpo = linhasT.map((l, i) => {
+      const r = l.r, sigA = hA[i] != null && hA[i] < 0.05, sigB = hB[i] != null && hB[i] < 0.05;
+      return `<tr class="${l.sub ? '' : 'cabp'}"><td class="esq">${l.sub ? '' : esc(l.s.nome)}</td><td class="esq${l.sub ? ' sub1' : ''}">${esc(l.grupo)}</td>` +
+        `<td>${fmt(r.mediaPre)} → ${fmt(r.mediaPos)}</td><td>${fmt(r.taxaPre, 1)} → ${fmt(r.taxaPos, 1)}</td>` +
+        `<td>${r.var == null ? '–' : (r.var > 0 ? '+' : '') + fmt(r.var, 1) + '%'}</td>` +
+        `<td class="${sigA ? 'sig' : ''}">${r.ok ? ic(r.rr, r.rrInf, r.rrSup) : '–'}</td><td>${fp(hA[i])}</td>` +
+        `<td class="${sigB ? 'sig' : ''}">${ic(r.salto, r.saltoInf, r.saltoSup)}</td><td>${fp(hB[i])}</td></tr>`;
+    }).join('');
+    nTab++;
+    const anosTend = R.anos.filter((a) => !M.transicao.includes(a) && mesesDe(a) >= 12);
+    return `<p class="sdesc"><b>Tabela ${nTab}.</b> Comparação simétrica: antes = ${per(J.pre)}, depois = ${per(J.pos)} (mesmo número de anos; 2020 e anos incompletos ficam fora). Contagem: ${esc(nomeConta())}.</p>` +
+      `<div class="rolagem"><table><thead><tr><th class="esq">Patologia</th><th class="esq">Grupo</th><th>Casos por ano<br>antes → depois</th><th>Taxa por milhão<br>antes → depois</th><th>Variação<br>da taxa</th><th>RR ajustado<br>(IC 95%)</th><th>p<br>(Holm)</th><th>Salto em ${T0 + 1}<br>(IC 95%)</th><th>p<br>(Holm)</th></tr></thead><tbody>${corpo}</tbody></table></div>` +
+      `<p class="tnota"><b>RR ajustado</b> = razão de taxas depois ÷ antes, por regressão de Poisson com um estrato para cada sexo × faixa etária (desconta mudanças na composição por idade e sexo) e correção de sobredispersão. ` +
+      `<b>Salto em ${T0 + 1}</b> = mudança acima da tendência que já existia antes da pandemia (série interrompida, ${per(anosTend)}). ` +
+      `A taxa bruta não é ajustada. p corrigido por Holm entre as ${linhasT.length} linhas; em negrito, p &lt; 0,05. Linhas por sexo e faixa usam os mesmos dados do total e não são independentes dele.</p>`;
+  }
+
+  function tabela(col) {
+    const fmtV = fmtMed(S.med), anos = R.anos, med = S.med;
+    const cls = (a) => M.pre.includes(a) ? 'pre' : M.transicao.includes(a) ? 'tr' : 'pos';
+    let corpo = '';
+    R.series.forEach((s) => {
+      const pts = serie(s.agg, S.sx, S.fx, med, col, true);
+      corpo += `<tr class="cabp"><td class="esq quebra">${esc(s.nome)}</td><td class="esq quebra">${esc(cap(nomeConta()))} (nº)</td>${pts.map((p) => `<td>${p ? fmt(p.casos) : '–'}</td>`).join('')}</tr>`;
+      if (med !== 'casos' || (R.parcial.length && S.parcial === 'anual')) {
+        const rot = med === 'casos' ? 'Nº anualizado' : med === 'taxa' ? 'Taxa por milhão' : med === 'padr' ? 'Taxa padronizada por milhão' : `Índice (${rotBase()} = 100)`;
+        corpo += `<tr><td class="esq"></td><td class="esq sub1 quebra">${esc(rot)}</td>${pts.map((p) => `<td>${p && p.v != null ? fmtV(p.v) : '–'}</td>`).join('')}</tr>`;
+      }
+      if (S.secs.has('letal') && S.f === 'SIH') {
+        const lt = letalidade(s.agg, S.sx, S.fx);
+        corpo += `<tr><td class="esq"></td><td class="esq sub1 quebra">Letalidade (%)</td>${lt.map((p) => `<td>${p && p.n > 0 ? fmt(p.casos / p.n * 100, 1) : '–'}</td>`).join('')}</tr>`;
+      }
+    });
+    nTab++;
+    const parc = R.parcial.length ? ` * ano incompleto: ${R.parcial.map((a) => `${a} com ${mesesDe(a)} de 12 meses`).join('; ')}.` : '';
+    return `<p class="sdesc"><b>Tabela ${nTab}.</b> Valores das linhas da comparação entre patologias (${esc(txtSexo(S.sx))} · ${esc(txtIdade(S.fx))}).${parc}</p>` +
+      `<div class="rolagem"><table><thead><tr><th class="esq">Patologia</th><th class="esq">Valor</th>${anos.map((a) => `<th class="${cls(a)}">${a}${mesesDe(a) < 12 ? '*' : ''}</th>`).join('')}</tr></thead><tbody>${corpo}</tbody></table></div>`;
+  }
+
+  function notas() {
+    let tot = 0, ign = 0;
+    R.series.forEach((s) => Object.keys(s.agg).forEach((sx) => Object.keys(s.agg[sx]).forEach((f) => R.anos.forEach((a) => {
+      const v = s.agg[sx][f][a]; if (!v) return;
+      const c = v[colConta()]; tot += c; if (+sx === 3 || +f > 10) ign += c;
+    }))));
+    const itens = [
+      `<b>Fontes:</b> Ministério da Saúde/DATASUS, ${S.f === 'SIH' ? 'Sistema de Informações Hospitalares do SUS (SIH/SUS, AIH reduzida)' : 'Sistema de Informações sobre Mortalidade (SIM)'}; população por sexo e idade: IBGE, projeção da população revisão 2024 (SIDRA 7358). Microdados baixados do FTP do DATASUS e processados pelo DataCOV em ${esc(M.gerado)}.`,
+      '<b>Taxa por milhão</b> = casos ÷ população do mesmo sexo e faixa etária × 1.000.000. Em ano incompleto, a população é multiplicada pela fração de meses disponíveis.',
+      `<b>Taxa padronizada</b> (método direto): média das taxas de cada sexo × faixa etária, ponderada pela população padrão (Brasil ${PADRAO}, IBGE) dos mesmos sexos e faixas. Permite comparar anos sem o efeito do envelhecimento da população.`,
+      `<b>Índice</b> = taxa padronizada do ano ÷ média de ${esc(rotBase())} × 100. Útil para comparar tendências de doenças com frequências muito diferentes.`,
+      '<b>2020</b> aparece em cinza e fica fora das médias e dos testes, como no restante do site.',
+      R.parcial.length ? `<b>Ano incompleto:</b> ${R.parcial.map((a) => `${a} tem ${mesesDe(a)} de 12 meses`).join('; ')}. Nos gráficos ele aparece com linha tracejada e marcador vazado; ${S.parcial === 'anual' ? 'o número de casos foi anualizado (× 12 ÷ meses)' : 'o número de casos está como registrado (subestimado)'}.` : '',
+      S.f === 'SIH' ? '<b>SIH</b> conta internações, não pessoas: reinternações e transferências entram mais de uma vez. A contagem é pelo ano de processamento e cobre apenas a rede SUS.' : '<b>SIM:</b> os anos mais recentes podem ser preliminares.',
+      (S.t === 'DQ' || S.t === 'CQ') ? '<b>Qualquer diagnóstico ou menção:</b> um registro com dois dos códigos de uma mesma linha conta duas vezes.' : '',
+      tot ? `Registros com sexo ou idade ignorados não entram nos gráficos: ${fmt(ign)} de ${fmt(tot)} (${fmt(ign / tot * 100, 2)}%).` : '',
+      `<b>Como citar:</b> Jannuzzi, Rachel Ingrid Pereira da Rocha. <i>DataCOV: internações e óbitos no SUS antes e depois da COVID-19, por CID-10, faixa etária e sexo</i>. 2026. Repositório GitHub. https://rachelingrid.github.io/DataCOV/. ORCID 0000-0002-0408-6302.`,
+      '© 2026 Rachel Ingrid Pereira da Rocha Jannuzzi. Todos os direitos reservados.'
+    ].filter(Boolean);
+    return `<ul class="notas">${itens.map((t) => `<li>${t}</li>`).join('')}</ul>`;
+  }
+
+  // ---------- ciclo de atualizacao ----------
+  let geracao = 0, tAgenda = null;
+  function agenda() { clearTimeout(tAgenda); tAgenda = setTimeout(atualiza, 60); }
+  function estado(t) { $('estado').textContent = t || ''; }
+  async function atualiza() {
+    const g = ++geracao;
+    escreveHash();
+    const validas = S.series.filter(serieValida);
+    const ks = [...new Set(validas.flatMap((s) => chaves(S.f, S.t, s.cods)))];
+    if (ks.some((k) => !CUBO[k])) { $('relatorio').classList.add('carregando'); estado('Carregando dados…'); }
+    try { await Promise.all(ks.map(carrega)); }
+    catch (e) { if (g === geracao) { estado('Erro ao carregar os dados: ' + e.message); $('relatorio').classList.remove('carregando'); } return; }
+    if (g !== geracao) return;
+    const anos = anosIntervalo();
+    R = { anos, parcial: anos.filter((a) => mesesDe(a) < 12), series: validas.map((s) => Object.assign({}, s, { agg: agrega(S.f, S.t, s.cods) })) };
+    cabecalho();
+    monta();
+    $('relatorio').classList.remove('carregando'); estado('');
+  }
+
+  // ---------- impressao, CSV e tamanho da tela ----------
+  function paraImpressao(sim) { if (modoImpressao === sim) return; modoImpressao = sim; desenhaGraficos(); }
+  window.addEventListener('beforeprint', () => paraImpressao(true));
+  window.addEventListener('afterprint', () => paraImpressao(false));
+  try { matchMedia('print').addEventListener('change', (e) => paraImpressao(e.matches)); } catch (e) { /* navegador antigo */ }
+  const volta = () => { if (modoImpressao && !matchMedia('print').matches) paraImpressao(false); };
+  document.addEventListener('pointerdown', volta, true);
+  window.addEventListener('focus', volta);
+  $('imprimir').addEventListener('click', () => { paraImpressao(true); setTimeout(() => window.print(), 30); });
+  let larguraAnt = innerWidth, tRes = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(tRes);
+    tRes = setTimeout(() => { if (!modoImpressao && innerWidth !== larguraAnt) { larguraAnt = innerWidth; desenhaGraficos(); } }, 150);
+  });
+  $('baixar').addEventListener('click', () => {
+    if (!R || !GRAFS.length) return;
+    const n = (v, d = 4) => v == null || !isFinite(v) ? '' : String(+v.toFixed(d)).replace('.', ',');
+    const L = [['figura', 'parte', 'patologia', 'linha', 'x', 'valor', 'casos', 'populacao', 'meses', 'medida', 'base', 'criterio', 'sexo', 'idade'].join(';')];
+    GRAFS.forEach((g) => g.o.series.forEach((s) => s.pts.forEach((p, i) => {
+      if (!p) return;
+      L.push([g.fig, g.sec, g.pat || s.nome, s.nome, g.o.xrot[i], n(p.v), p.casos, n(p.pop, 0), p.m, g.sec === 'letal' ? 'letalidade_%' : S.med, S.f, S.t, txtSexo(S.sx), txtIdade(S.fx)]
+        .map((c) => /[;"\n]/.test(String(c)) ? `"${String(c).replace(/"/g, '""')}"` : c).join(';'));
+    })));
+    const blob = new Blob(['﻿' + L.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = `relatorio_${S.f}_${S.t}_${R.anos[0]}-${R.anos[R.anos.length - 1]}.csv`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+
+  // ---------- inicio: link salvo (#...) ou TVP x embolia pulmonar ----------
+  if (!leHash()) { adicionaSerie(ATALHOS[0].c, ATALHOS[0].n); adicionaSerie(ATALHOS[1].c, ATALHOS[1].n); }
+  if (!temPop) S.med = 'casos';
+  preencheAnos();
+  if (!S.perfil.length) S.perfil = perfilPadrao();
+  sincroniza();
+  atualiza();
+})();
+</script>
+</body>
+</html>

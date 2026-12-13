@@ -31,6 +31,19 @@ Ao clicar em **Gerar comparação**, o site mostra:
 
 O endereço da página guarda a seleção, então copiar o link reabre a mesma comparação.
 
+### Relatório para imprimir (`docs/relatorio.html`)
+
+Você escolhe a base e o critério, até 8 patologias (atalhos, busca por código ou nome, ou códigos somados com `+`), o sexo, as faixas etárias, o período e a medida (casos, taxa por milhão, taxa padronizada por idade e sexo ou índice com a média antes da pandemia = 100). O relatório se monta sozinho, com figuras e tabelas numeradas:
+
+- **comparação entre patologias**, uma linha por patologia;
+- **por sexo** e **por faixa etária** (de 20 em 20 anos, 0–19/20–59/60+ ou de 10 em 10), uma figura por patologia;
+- **perfil etário** nos anos escolhidos (azul antes de 2020, cinza em 2020, laranja depois);
+- **letalidade hospitalar** (SIH): óbitos na internação ÷ internações;
+- **antes × depois**: razão de taxas ajustada por idade e sexo (Poisson com estratos de sexo × faixa, quasi-Poisson) e salto em 2021 além da tendência, com p de Holm;
+- **dados ano a ano**, notas, fontes e como citar.
+
+O botão **Imprimir ou salvar PDF** gera folhas A4 só com o relatório, sempre em cores claras. O link da página guarda todas as escolhas, e o botão **Baixar dados (CSV)** exporta os valores de todas as figuras. Funciona offline, como o resto do site.
+
 ---
 
 ## Como colocar no ar
@@ -105,6 +118,7 @@ A TVP exclui I80.0 (trombose superficial) e I80.9 (local não especificado). Os 
 | `docs/index.html` | **Antes e depois**: qualquer CID ou procedimento, por faixa e sexo |
 | `docs/faixas.html` | Grupos do estudo (TVP, TEV, embolia, amputação) por sexo e faixa, com gráfico de razões de taxa |
 | `docs/painel.html` | Painel dos grupos do estudo por UF, incluindo gestantes e natimortos |
+| `docs/relatorio.html` | **Relatório para imprimir**: gráficos de linha comparativos montados automaticamente (patologias, sexo, faixa etária, perfil etário por ano, letalidade), tabela de testes e notas; imprime ou salva em PDF |
 
 ## Arquivos de dados (`dados/`)
 
