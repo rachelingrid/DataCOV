@@ -33,7 +33,9 @@ O endereço da página guarda a seleção, então copiar o link reabre a mesma c
 
 ### Relatório para imprimir (`docs/relatorio.html`)
 
-Você escolhe a base e o critério, até 8 patologias (atalhos, busca por código ou nome, ou códigos somados com `+`), o sexo, as faixas etárias, o período e a medida (casos, taxa por milhão, taxa padronizada por idade e sexo ou índice com a média antes da pandemia = 100). O relatório se monta sozinho, com figuras e tabelas numeradas:
+Você escolhe a base e o critério, até 8 patologias (atalhos, busca por código ou nome, ou códigos somados com `+`), o sexo, as faixas etárias, o período e a medida (casos, taxa por milhão, taxa padronizada por idade ou índice com a média antes da pandemia = 100). O relatório se monta sozinho, com figuras e tabelas numeradas:
+
+- **comparação sob medida**: você escolhe os itens (cada item = patologia + sexo + faixa de idade; atalhos *Homens × Mulheres*, *faixas de 20 em 20 anos* e *patologias entre si*), a correção (nenhuma = casos; população = taxa por milhão; população e idade = taxa padronizada por idade, com a mesma população padrão para todos) e se os p-valores levam correção de Holm. Sai um gráfico de linhas com os itens, um gráfico da razão de cada item em relação à referência e uma tabela com a razão antes, depois e a mudança da razão (Poisson com correção de sobredispersão; com correção por idade, um estrato por faixa etária);
 
 - **comparação entre patologias**, uma linha por patologia;
 - **por sexo** e **por faixa etária** (de 20 em 20 anos, 0–19/20–59/60+ ou de 10 em 10), uma figura por patologia;
