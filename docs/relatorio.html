@@ -83,8 +83,18 @@
   .chip .x { border: 0; background: transparent; color: var(--text-muted); cursor: pointer; font-size: 16px; line-height: 1; padding: 0 6px; }
   .chip input { width: 200px; font-size: 13px; padding: 2px 6px; }
   .chip.inval { opacity: .55; text-decoration: line-through; }
-  .chip .lb { padding: 2px 2px; max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .chip .rf { font-size: 11px; color: var(--text-muted); }
+  .item { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px 10px; margin: 0 0 8px; background: var(--surface-1); }
+  .item.off { opacity: .6; }
+  .item.inval { opacity: .55; }
+  .item-cab { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 6px; flex-wrap: wrap; }
+  .item-cab .cor { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+  .item-cab .rf { font-size: 11px; color: var(--text-muted); background: var(--surface-2); border-radius: 999px; padding: 1px 8px; }
+  .item-cab .esp { flex: 1; }
+  .item-cab .x { border: 0; background: transparent; color: var(--text-muted); cursor: pointer; font-size: 18px; line-height: 1; padding: 0 4px; }
+  .item-campos { display: grid; grid-template-columns: 2fr 1.4fr 1fr 1fr 1fr 1fr; gap: 6px 8px; }
+  .item-campos label { display: flex; flex-direction: column; font-size: 11.5px; color: var(--text-secondary); gap: 3px; min-width: 0; }
+  .item-campos select { padding: 6px; font-size: 13px; }
+  @media (max-width: 760px) { .item-campos { grid-template-columns: 1fr 1fr; } .item-campos .lpat, .item-campos .lsx { grid-column: 1 / -1; } }
   td .ch { margin-right: 6px; vertical-align: -1px; }
   .chips > input { flex: 1 1 160px; border: 0; padding: 6px; min-width: 120px; background: transparent; }
   .chips > input:focus { outline: none; }
@@ -247,23 +257,16 @@
 
     <div class="passo" id="passo-cmp">
       <h2>4. Comparação sob medida</h2>
-      <p class="rot"><b>a) Escolha os itens.</b> Cada item é uma patologia + sexo + faixa de idade. Escolha aqui e toque em "Adicionar item", ou use um atalho (os atalhos usam a patologia, o sexo e as idades escolhidos aqui).</p>
-      <div class="linha">
-        <label>Patologia <select id="cmp-pat"></select></label>
-        <label>Sexo <select id="cmp-sx"><option value="12">Homens e mulheres</option><option value="1">Homens</option><option value="2">Mulheres</option></select></label>
-        <label>Idade: da faixa <select id="cmp-f0"></select></label>
-        <label>até a faixa <select id="cmp-f1"></select></label>
+      <p class="rot"><b>a) Escolha os itens.</b> Cada item vira uma linha do gráfico comparativo. Ao lado de cada item você escolhe a patologia, o sexo, as idades e o período. Comece por um atalho ou toque em "Adicionar item" e ajuste os campos.</p>
+      <div class="atalhos" id="cmp-atalhos">
+        <button class="bt" data-p="sexo">Homens × Mulheres</button>
+        <button class="bt" data-p="periodo">Antes × Depois</button>
+        <button class="bt" data-p="idade">Faixas de 20 em 20 anos</button>
+        <button class="bt" data-p="pat">Patologias entre si</button>
+        <button class="bt peq" data-p="limpa">Limpar itens</button>
       </div>
-      <div class="atalhos">
-        <button class="bt" id="cmp-add"><b>+ Adicionar item</b></button>
-        <span class="atalhos" id="cmp-atalhos" style="margin:0">
-          <button class="bt" data-p="sexo">Homens × Mulheres</button>
-          <button class="bt" data-p="idade">Faixas de 20 em 20 anos</button>
-          <button class="bt" data-p="pat">Patologias entre si</button>
-          <button class="bt peq" data-p="limpa">Limpar itens</button>
-        </span>
-      </div>
-      <div class="chips" id="cmp-itens"><span class="rot" id="cmp-vazio" style="margin:0 4px">Nenhum item ainda.</span></div>
+      <div id="cmp-itens"></div>
+      <button class="bt" id="cmp-add"><b>+ Adicionar item</b></button>
       <p class="rot" style="margin-top:14px"><b>b) Aplique a correção.</b></p>
       <div class="linha">
         <label>Correção <select id="cmp-corr">
@@ -273,8 +276,13 @@
       </div>
       <label class="opc"><input type="checkbox" id="cmp-holm"> corrigir os valores de p para comparações múltiplas (Holm)</label>
       <p class="aviso" id="cmp-dica" style="border-left-color:var(--border)"></p>
-      <p class="rot" style="margin-top:14px"><b>c) Crie o gráfico de comparação.</b></p>
-      <div class="linha">
+      <p class="rot" style="margin-top:14px"><b>c) Escolha o que o gráfico comparativo mostra e crie.</b></p>
+      <div id="cmp-grafs">
+        <label class="opc"><input type="checkbox" data-g="anos"> linhas ao longo dos anos</label>
+        <label class="opc"><input type="checkbox" data-g="idade"> perfil por faixa etária (média do período de cada item)</label>
+        <label class="opc"><input type="checkbox" data-g="razao"> razão em relação à referência</label>
+      </div>
+      <div class="linha" style="margin-top:8px">
         <label>Referência das razões <select id="cmp-ref"></select></label>
       </div>
       <div class="acoes"><button class="bt primario" id="cmp-criar">Criar gráfico de comparação</button></div>
@@ -431,7 +439,7 @@
     series: [], sx: [1, 2], fx: FXS.slice(), a0: null, a1: null,
     parcial: 'anual', sem2020: false, zero: true, grupo: '20', perfil: [],
     secs: new Set(SECOES.map((s) => s[0])), titulo: '', obs: '',
-    cmp: { itens: [], ref: 0, corr: 'pop', holm: true }     // comparacao sob medida
+    cmp: { itens: [], ref: 0, corr: 'pop', holm: true, graf: ['anos', 'idade', 'razao'] }     // comparacao sob medida
   };
   if (S.f === 'SIM') S.t = 'CB';
 
@@ -466,8 +474,8 @@
     p.set('sx', S.sx.join('')); p.set('fx', S.fx.join('.')); p.set('a', `${S.a0}-${S.a1}`);
     p.set('g', S.grupo); p.set('pa', S.perfil.join('.')); p.set('sec', [...S.secs].join('.'));
     p.set('op', (S.zero ? 'z' : '') + (S.sem2020 ? 'n' : '') + (S.parcial === 'bruto' ? 'b' : ''));
-    if (S.cmp.itens.length) p.set('ci', S.cmp.itens.map((it) => `${it.slot}~${it.sx.join('')}~${it.f0}-${it.f1}~${it.cods.join('+')}~${it.pnome}`).join('|'));
-    p.set('cc', S.cmp.corr); p.set('cr', S.cmp.ref); p.set('ch', S.cmp.holm ? '1' : '0');
+    if (S.cmp.itens.length) p.set('ci', S.cmp.itens.map((it) => `${it.slot}~${it.sx.join('')}~${it.f0}-${it.f1}~${it.cods.join('+')}~${it.pnome}~${it.a0}-${it.a1}~${it.on === false ? 0 : 1}`).join('|'));
+    p.set('cc', S.cmp.corr); p.set('cr', S.cmp.ref); p.set('ch', S.cmp.holm ? '1' : '0'); p.set('cg', S.cmp.graf.join('.'));
     if (S.titulo) p.set('ti', S.titulo);
     if (S.obs) p.set('ob', S.obs);
     const h = '#' + p.toString();
@@ -507,18 +515,21 @@
     S.obs = (h.get('ob') || '').slice(0, 4000);
     S.cmp.itens = [];
     (h.get('ci') || '').split('|').filter(Boolean).forEach((txt) => {
-      const [sl, sx, fx, cs, nome] = txt.split('~');
+      const [sl, sx, fx, cs, nome, per, on] = txt.split('~');
       const cods = (cs || '').split('+').map(normal).filter(Boolean);
       const sxs = [...new Set((sx || '').split('').map(Number).filter((v) => v === 1 || v === 2))].sort();
       const [f0, f1] = (fx || '').split('-').map(Number);
       if (!cods.length || !sxs.length || !FXS.includes(f0) || !FXS.includes(f1) || S.cmp.itens.length >= MAX_SERIES) return;
       let slot = +sl;
       if (!(slot >= 0 && slot < MAX_SERIES) || S.cmp.itens.some((it) => it.slot === slot)) slot = slotItem();
-      S.cmp.itens.push({ slot, cods, pnome: limpaNome(nome || nomePadrao(cods)), sx: sxs, f0: Math.min(f0, f1), f1: Math.max(f0, f1) });
+      const [a0, a1] = (per || '').split('-').map(Number);
+      S.cmp.itens.push({ slot, cods, pnome: limpaNome(nome || nomePadrao(cods)), sx: sxs, f0: Math.min(f0, f1), f1: Math.max(f0, f1),
+        a0: ANOS.includes(a0) ? Math.min(a0, a1 || a0) : null, a1: ANOS.includes(a1) ? Math.max(a1, a0 || a1) : null, on: on !== '0' });
     });
     if (['nenhuma', 'pop', 'idade'].includes(h.get('cc'))) S.cmp.corr = h.get('cc');
     const cr = +h.get('cr'); S.cmp.ref = cr >= 0 && cr < S.cmp.itens.length ? cr : 0;
     if (h.has('ch')) S.cmp.holm = h.get('ch') !== '0';
+    if (h.has('cg')) S.cmp.graf = (h.get('cg') || '').split('.').filter((g) => ['anos', 'idade', 'razao'].includes(g));
     return true;
   }
 
@@ -729,15 +740,28 @@
     if (e.target.checked) S.secs.add(k); else S.secs.delete(k);
     agenda();
   });
-  // ---------- comparacao sob medida: itens escolhidos pela usuaria ----------
+  // ---------- comparacao sob medida: cada item = patologia + sexo + idades + periodo ----------
   const chaveCods = (cods) => cods.join('+');
   const txtFaixas = (f0, f1) => f0 === 1 && f1 === 10 ? 'todas as idades' : f1 === 10 ? `${(f0 - 1) * 10} anos ou mais` : `${(f0 - 1) * 10} a ${f1 * 10 - 1} anos`;
+  const txtPer = (it) => it.a0 === it.a1 ? `${it.a0}` : `${it.a0}–${it.a1}`;
+  const txtItem = (it) => `${it.pnome} · ${txtSexo(it.sx)} · ${txtFaixas(it.f0, it.f1)} · ${txtPer(it)}`;
   const fxsDe = (it) => FXS.filter((f) => f >= it.f0 && f <= it.f1);
-  const itemValido = (it) => S.t === 'PR' ? it.cods.every(ehProc) : it.cods.every((c) => !ehProc(c));
+  const codsOk = (cods) => S.t === 'PR' ? cods.every(ehProc) : cods.every((c) => !ehProc(c));
+  const itemValido = (it) => it.on !== false && codsOk(it.cods);
+  const anosCompletos = (it) => anosDe(S.f).filter((a) => a >= it.a0 && a <= it.a1 && mesesDe(a) >= 12);
   function slotItem() { for (let i = 0; i < MAX_SERIES; i++) if (!S.cmp.itens.some((it) => it.slot === i)) return i; return -1; }
+  const DIMS = ['pat', 'sx', 'idade', 'periodo'];
   function variacao(itens) {
     const dif = (fn) => new Set(itens.map(fn)).size > 1;
-    return { pat: dif((it) => chaveCods(it.cods)), sx: dif((it) => it.sx.join('')), idade: dif((it) => `${it.f0}-${it.f1}`) };
+    return { pat: dif((it) => chaveCods(it.cods)), sx: dif((it) => it.sx.join('')), idade: dif((it) => `${it.f0}-${it.f1}`), periodo: dif((it) => `${it.a0}-${it.a1}`) };
+  }
+  function comunsItens(itens, varia) {
+    const c = [];
+    if (!varia.pat) c.push(itens[0].pnome);
+    if (!varia.sx) c.push(txtSexo(itens[0].sx));
+    if (!varia.idade) c.push(txtFaixas(itens[0].f0, itens[0].f1));
+    if (!varia.periodo) c.push(txtPer(itens[0]));
+    return c;
   }
   // rotulo com so o que muda entre os itens (o que e comum vai no subtitulo)
   function rotuloItem(it, partes) {
@@ -745,112 +769,152 @@
     if (partes.pat) p.push(it.pnome);
     if (partes.sx) p.push(txtSexo(it.sx));
     if (partes.idade) p.push(txtFaixas(it.f0, it.f1));
-    return cap(p.length ? p.join(' · ') : `${it.pnome} · ${txtSexo(it.sx)} · ${txtFaixas(it.f0, it.f1)}`);
+    if (partes.periodo) p.push(txtPer(it));
+    return cap(p.length ? p.join(' · ') : txtItem(it));
   }
-  // cor segue a entidade: so o sexo muda -> cores de sexo; so a idade -> rampa verde; so a patologia -> cor da patologia
+  // cor segue a entidade: so o sexo muda -> cores de sexo; so a idade -> rampa verde;
+  // so o periodo -> azul antes de 2020 e laranja depois; so a patologia -> cor da patologia
   function coresItens(itens, varia) {
-    const so = (d) => varia[d] && ['pat', 'sx', 'idade'].filter((k) => varia[k]).length === 1;
+    const so = (d) => varia[d] && DIMS.filter((k) => varia[k]).length === 1;
     if (so('sx') && itens.every((it) => it.sx.length === 1)) return itens.map((it) => `var(--sx${it.sx[0]})`);
     if (so('idade')) {
       const ordem = [...new Set(itens.map((it) => it.f0 * 100 + it.f1))].sort((a, b) => a - b), cs = coresIdade(ordem.length);
       return itens.map((it) => cs[ordem.indexOf(it.f0 * 100 + it.f1)]);
     }
+    if (so('periodo')) {
+      const lado = (it) => it.a1 < T0 ? 'pre' : it.a0 > T0 ? 'pos' : 'mix';
+      if (!itens.some((it) => lado(it) === 'mix')) {
+        const chave = (it) => it.a0 * 10000 + it.a1;
+        const pre = [...new Set(itens.filter((it) => lado(it) === 'pre').map(chave))].sort((a, b) => a - b);
+        const pos = [...new Set(itens.filter((it) => lado(it) === 'pos').map(chave))].sort((a, b) => a - b);
+        const cp = rampa('pre', 5, pre.length), cq = rampa('pos', 5, pos.length);
+        return itens.map((it) => lado(it) === 'pre' ? cp[pre.indexOf(chave(it))] : cq[pos.indexOf(chave(it))]);
+      }
+    }
     if (so('pat')) return itens.map((it) => { const s = S.series.find((x) => chaveCods(x.cods) === chaveCods(it.cods)); return s ? corSerie(s) : `var(--c${it.slot + 1})`; });
     return itens.map((it) => `var(--c${it.slot + 1})`);
   }
-  function comunsItens(itens, varia) {
-    const c = [];
-    if (!varia.pat) c.push(itens[0].pnome);
-    if (!varia.sx) c.push(txtSexo(itens[0].sx));
-    if (!varia.idade) c.push(txtFaixas(itens[0].f0, itens[0].f1));
-    return c;
-  }
-  function serieEscolhida() {
+  // modelo para atalhos e novos itens: o primeiro item ou o padrao (1a patologia, todos, intervalo do passo 3)
+  function modelo() {
+    const it = S.cmp.itens[0];
+    if (it) return { cods: it.cods.slice(), pnome: it.pnome, sx: it.sx.slice(), f0: it.f0, f1: it.f1, a0: it.a0, a1: it.a1 };
     const v = S.series.filter(serieValida);
-    return v.find((s) => chaveCods(s.cods) === $('cmp-pat').value) || v[0];
+    if (!v.length) return null;
+    return { cods: v[0].cods.slice(), pnome: v[0].nome, sx: [1, 2], f0: Math.min(...S.fx), f1: Math.max(...S.fx), a0: S.a0, a1: S.a1 };
   }
-  const sxEscolhido = () => $('cmp-sx').value === '12' ? [1, 2] : [+$('cmp-sx').value];
-  function adicionaItem(serie, sx, f0, f1, silencioso) {
-    if (!serie) { aviso('Escolha primeiro uma patologia válida no passo 2.'); return false; }
-    if (f0 > f1) [f0, f1] = [f1, f0];
-    const it = { cods: serie.cods.slice(), pnome: serie.nome, sx: sx.slice(), f0, f1 };
-    if (S.cmp.itens.some((x) => chaveCods(x.cods) === chaveCods(it.cods) && x.sx.join('') === it.sx.join('') && x.f0 === f0 && x.f1 === f1)) {
-      if (!silencioso) aviso('Esse item já está na comparação.');
-      return false;
-    }
+  const igual = (a, b) => chaveCods(a.cods) === chaveCods(b.cods) && a.sx.join('') === b.sx.join('') && a.f0 === b.f0 && a.f1 === b.f1 && a.a0 === b.a0 && a.a1 === b.a1;
+  function adicionaItem(base, mud, permitirIgual) {
+    if (!base) { aviso('Escolha primeiro uma patologia válida no passo 2.'); return false; }
+    const it = Object.assign({ cods: base.cods.slice(), pnome: base.pnome, sx: base.sx.slice(), f0: base.f0, f1: base.f1, a0: base.a0, a1: base.a1, on: true }, mud || {});
+    if (it.f0 > it.f1) [it.f0, it.f1] = [it.f1, it.f0];
+    if (it.a0 > it.a1) [it.a0, it.a1] = [it.a1, it.a0];
+    if (!permitirIgual && S.cmp.itens.some((x) => igual(x, it))) return false;
     it.slot = slotItem();
     if (it.slot < 0) { aviso(`Máximo de ${MAX_SERIES} itens na comparação.`); return false; }
     S.cmp.itens.push(it);
     return true;
+  }
+  // antes = 2015-2019 e depois = 2021-2025 (janela simetrica dos anos completos, como nos testes)
+  function janelaPadrao() {
+    const ok = anosDe(S.f).filter((a) => !M.transicao.includes(a) && mesesDe(a) >= 12);
+    const J = E ? E.janela(ok, M.pre, M.pos, M.simetrico !== 0) : { pre: ok.filter((a) => a < T0), pos: ok.filter((a) => a > T0) };
+    return J.pre.length && J.pos.length ? J : null;
   }
   const DICA_CORR = {
     nenhuma: 'Sem correção: compara o número de casos. Grupos com mais gente tendem a ter mais casos só por serem maiores.',
     pop: 'Correção pela população: divide pelos habitantes de cada item (taxa por milhão). Ainda não desconta diferenças de idade entre os itens.',
     idade: `Correção pela população e pela idade: as taxas usam a mesma estrutura de idade para todos os itens (população padrão Brasil ${PADRAO}, os dois sexos). Assim homens e mulheres ficam comparáveis mesmo tendo idades diferentes. Nos testes, a razão é ajustada por faixa etária.`
   };
-  $('cmp-f0').innerHTML = FXS.map((f) => `<option value="${f}">${rotFx(f)}</option>`).join('');
-  $('cmp-f1').innerHTML = FXS.map((f) => `<option value="${f}">${rotFx(f)}</option>`).join('');
-  $('cmp-f0').value = 1; $('cmp-f1').value = 10;
   function sincronizaCmp() {
-    const validas = S.series.filter(serieValida), atual = $('cmp-pat').value;
-    $('cmp-pat').innerHTML = validas.map((s) => `<option value="${esc(chaveCods(s.cods))}">${esc(s.nome)}</option>`).join('') || '<option value="">(escolha uma patologia no passo 2)</option>';
-    if (validas.some((s) => chaveCods(s.cods) === atual)) $('cmp-pat').value = atual;
-    const box = $('cmp-itens');
-    box.querySelectorAll('.chip').forEach((c) => c.remove());
-    $('cmp-vazio').hidden = S.cmp.itens.length > 0;
+    const validas = S.series.filter(serieValida), av = anosDe(S.f), uc = ultimoCompleto(S.f);
+    S.cmp.itens.forEach((it) => {           // periodo dentro dos anos da base escolhida
+      if (it.a0 == null || !av.includes(it.a0)) it.a0 = av.includes(S.a0) ? S.a0 : av[0];
+      if (it.a1 == null || !av.includes(it.a1)) it.a1 = av.includes(S.a1) ? S.a1 : uc;
+      if (it.a0 > it.a1) [it.a0, it.a1] = [it.a1, it.a0];
+    });
     if (S.cmp.ref >= S.cmp.itens.length) S.cmp.ref = 0;
     const ok = S.cmp.itens.filter(itemValido), varia = variacao(ok.length > 1 ? ok : S.cmp.itens), cores = coresItens(S.cmp.itens, varia);
-    S.cmp.itens.forEach((it, i) => {
-      const el = document.createElement('span');
-      el.className = 'chip' + (itemValido(it) ? '' : ' inval');
-      el.title = `${it.pnome} · ${txtSexo(it.sx)} · ${txtFaixas(it.f0, it.f1)}` + (itemValido(it) ? '' : ' (fora deste critério)');
-      const cor = document.createElement('i'); cor.className = 'cor'; cor.style.background = cores[i];
-      const lb = document.createElement('span'); lb.className = 'lb'; lb.textContent = `${it.pnome} · ${txtSexo(it.sx)} · ${txtFaixas(it.f0, it.f1)}`;
-      el.append(cor, lb);
-      if (i === S.cmp.ref) { const rf = document.createElement('span'); rf.className = 'rf'; rf.textContent = '(referência)'; el.append(rf); }
-      const x = document.createElement('button'); x.className = 'x'; x.dataset.x = i; x.setAttribute('aria-label', 'remover item'); x.textContent = '×';
-      el.append(x);
-      box.appendChild(el);
-    });
-    $('cmp-ref').innerHTML = S.cmp.itens.map((it, i) => `<option value="${i}">${esc(`${it.pnome} · ${txtSexo(it.sx)} · ${txtFaixas(it.f0, it.f1)}`)}</option>`).join('') || '<option value="0">–</option>';
+    const opFx = (v) => FXS.map((f) => `<option value="${f}"${f === v ? ' selected' : ''}>${rotFx(f)}</option>`).join('');
+    const opAno = (v) => av.map((a) => `<option value="${a}"${a === v ? ' selected' : ''}>${a}${mesesDe(a) < 12 ? ` (${mesesDe(a)} meses)` : ''}</option>`).join('');
+    const opSx = (v) => [['12', 'Homens e mulheres'], ['1', 'Homens'], ['2', 'Mulheres']].map(([k, n]) => `<option value="${k}"${k === v ? ' selected' : ''}>${n}</option>`).join('');
+    $('cmp-itens').innerHTML = S.cmp.itens.map((it, i) => {
+      const pats = validas.map((s) => [chaveCods(s.cods), s.nome]);
+      if (!pats.some(([k]) => k === chaveCods(it.cods))) pats.unshift([chaveCods(it.cods), it.pnome]);
+      const cls = 'item' + (it.on === false ? ' off' : '') + (codsOk(it.cods) ? '' : ' inval');
+      return `<div class="${cls}" data-i="${i}"><div class="item-cab"><i class="cor" style="background:${cores[i]}"></i><b>Item ${i + 1}</b>` +
+        (i === S.cmp.ref ? '<span class="rf">referência</span>' : '') + (codsOk(it.cods) ? '' : '<span class="rf">fora deste critério</span>') +
+        `<span class="esp"></span><label class="opc" style="margin:0"><input type="checkbox" data-c="on"${it.on === false ? '' : ' checked'}> no gráfico</label>` +
+        `<button class="x" data-x="${i}" aria-label="remover item ${i + 1}">×</button></div><div class="item-campos">` +
+        `<label class="lpat">Patologia <select data-c="pat">${pats.map(([k, n]) => `<option value="${esc(k)}"${k === chaveCods(it.cods) ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` +
+        `<label class="lsx">Sexo <select data-c="sx">${opSx(it.sx.join(''))}</select></label>` +
+        `<label>Idade: de <select data-c="f0">${opFx(it.f0)}</select></label><label>até <select data-c="f1">${opFx(it.f1)}</select></label>` +
+        `<label>Período: de <select data-c="a0">${opAno(it.a0)}</select></label><label>até <select data-c="a1">${opAno(it.a1)}</select></label></div></div>`;
+    }).join('') || '<p class="rot" style="margin:6px 0 10px">Nenhum item ainda: use um atalho ou "Adicionar item".</p>';
+    $('cmp-ref').innerHTML = S.cmp.itens.map((it, i) => `<option value="${i}">Item ${i + 1}: ${esc(txtItem(it))}</option>`).join('') || '<option value="0">–</option>';
     $('cmp-ref').value = S.cmp.ref;
     $('cmp-corr').value = S.cmp.corr;
     $('cmp-holm').checked = S.cmp.holm;
     $('cmp-dica').textContent = DICA_CORR[S.cmp.corr];
+    $('cmp-grafs').querySelectorAll('input').forEach((c) => { c.checked = S.cmp.graf.includes(c.dataset.g); });
   }
+  // campos ao lado de cada item
+  $('cmp-itens').addEventListener('change', (e) => {
+    const card = e.target.closest('.item'), c = e.target.dataset.c;
+    if (!card || !c) return;
+    const it = S.cmp.itens[+card.dataset.i]; if (!it) return;
+    const v = e.target.value;
+    if (c === 'on') it.on = e.target.checked;
+    else if (c === 'pat') { const s = S.series.find((x) => chaveCods(x.cods) === v); if (s) { it.cods = s.cods.slice(); it.pnome = s.nome; } }
+    else if (c === 'sx') it.sx = v === '12' ? [1, 2] : [+v];
+    else {
+      it[c] = +v;
+      if (it.f0 > it.f1) [it.f0, it.f1] = [it.f1, it.f0];
+      if (it.a0 > it.a1) [it.a0, it.a1] = [it.a1, it.a0];
+    }
+    aviso(S.cmp.itens.some((x) => x !== it && igual(x, it)) ? `O item ${+card.dataset.i + 1} ficou igual a outro: mude o que quer comparar.` : '');
+    S.secs.add('cmp'); sincroniza(); agenda();
+  });
   $('cmp-itens').addEventListener('click', (e) => {
     const x = e.target.closest('button[data-x]'); if (!x) return;
     const i = +x.dataset.x;
     S.cmp.itens.splice(i, 1);
     if (i < S.cmp.ref) S.cmp.ref--; else if (i === S.cmp.ref) S.cmp.ref = 0;
-    sincroniza(); agenda();
+    aviso(''); sincroniza(); agenda();
   });
   $('cmp-atalhos').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-p]'); if (!b) return;
-    const p = b.dataset.p, f0 = +$('cmp-f0').value, f1 = +$('cmp-f1').value, lo = Math.min(f0, f1), hi = Math.max(f0, f1);
+    const p = b.dataset.p;
     aviso('');
-    if (p !== 'limpa') {
-      const validas = S.series.filter(serieValida), ser = serieEscolhida(), sx = sxEscolhido();
-      if (!validas.length) { aviso('Escolha primeiro uma patologia válida no passo 2.'); return; }
-      if (p === 'pat' && validas.length < 2) { aviso('Para comparar patologias entre si, escolha duas ou mais no passo 2.'); return; }
-      S.cmp.itens = []; S.cmp.ref = 0;
-      if (p === 'sexo') { adicionaItem(ser, [1], lo, hi); adicionaItem(ser, [2], lo, hi); }
-      else if (p === 'idade') GRUPOS['20'].forEach(([a, z]) => { if (Math.max(a, lo) <= Math.min(z, hi)) adicionaItem(ser, sx, Math.max(a, lo), Math.min(z, hi), true); });
-      else validas.forEach((s) => adicionaItem(s, sx, lo, hi, true));
-      S.secs.add('cmp');
-    } else { S.cmp.itens = []; S.cmp.ref = 0; }
-    sincroniza(); agenda();
+    if (p === 'limpa') { S.cmp.itens = []; S.cmp.ref = 0; sincroniza(); agenda(); return; }
+    const m = modelo(), validas = S.series.filter(serieValida);
+    if (!m) { aviso('Escolha primeiro uma patologia válida no passo 2.'); return; }
+    if (p === 'pat' && validas.length < 2) { aviso('Para comparar patologias entre si, escolha duas ou mais no passo 2.'); return; }
+    const J = p === 'periodo' ? janelaPadrao() : null;
+    if (p === 'periodo' && !J) { aviso('Não há anos completos antes e depois de 2020 nesta base.'); return; }
+    S.cmp.itens = []; S.cmp.ref = 0;
+    if (p === 'sexo') { adicionaItem(m, { sx: [1] }); adicionaItem(m, { sx: [2] }); }
+    else if (p === 'periodo') { adicionaItem(m, { a0: J.pre[0], a1: J.pre[J.pre.length - 1] }); adicionaItem(m, { a0: J.pos[0], a1: J.pos[J.pos.length - 1] }); }
+    else if (p === 'idade') GRUPOS['20'].forEach(([a, z]) => { if (Math.max(a, m.f0) <= Math.min(z, m.f1)) adicionaItem(m, { f0: Math.max(a, m.f0), f1: Math.min(z, m.f1) }); });
+    else validas.forEach((s) => adicionaItem(m, { cods: s.cods.slice(), pnome: s.nome }));
+    S.secs.add('cmp'); sincroniza(); agenda();
   });
   $('cmp-add').addEventListener('click', () => {
-    aviso('');
-    if (adicionaItem(serieEscolhida(), sxEscolhido(), +$('cmp-f0').value, +$('cmp-f1').value)) { S.secs.add('cmp'); sincroniza(); agenda(); }
+    const ult = S.cmp.itens[S.cmp.itens.length - 1], base = ult ? Object.assign({}, ult) : modelo();
+    if (adicionaItem(base, null, true)) {
+      if (ult) aviso(`O item ${S.cmp.itens.length} começou igual ao anterior: mude ao lado dele o sexo, as idades ou o período.`);
+      S.secs.add('cmp'); sincroniza(); agenda();
+    }
   });
   $('cmp-corr').addEventListener('change', () => { S.cmp.corr = $('cmp-corr').value; $('cmp-dica').textContent = DICA_CORR[S.cmp.corr]; agenda(); });
   $('cmp-ref').addEventListener('change', () => { S.cmp.ref = +$('cmp-ref').value; sincroniza(); agenda(); });
   $('cmp-holm').addEventListener('change', () => { S.cmp.holm = $('cmp-holm').checked; agenda(); });
+  $('cmp-grafs').addEventListener('change', () => {
+    S.cmp.graf = [...$('cmp-grafs').querySelectorAll('input')].filter((c) => c.checked).map((c) => c.dataset.g);
+    agenda();
+  });
   let rolarPara = null;
   $('cmp-criar').addEventListener('click', () => {
-    if (S.cmp.itens.filter(itemValido).length < 2) { aviso('Adicione pelo menos dois itens, ou use um dos atalhos (por exemplo, Homens × Mulheres).'); return; }
+    if (S.cmp.itens.filter(itemValido).length < 2) { aviso('Marque pelo menos dois itens "no gráfico", ou use um dos atalhos (por exemplo, Homens × Mulheres).'); return; }
     S.secs.add('cmp'); rolarPara = 'cmp'; sincroniza(); clearTimeout(tAgenda); atualiza();
   });
   $('secoes-atalhos').addEventListener('click', (e) => {
@@ -920,8 +984,8 @@
     return b.length ? b : R.anos.slice(0, 1);
   }
   function rotBase() { const b = anosBase(); return b.length > 1 ? `${b[0]}–${b[b.length - 1]}` : `${b[0]}`; }
-  function serie(agg, sxs, fxs, med, col, manter2020) {
-    const pts = R.anos.map((a) => ponto(agg, sxs, fxs, a, med, col));
+  function serie(agg, sxs, fxs, med, col, manter2020, anos = R.anos) {
+    const pts = anos.map((a) => ponto(agg, sxs, fxs, a, med, col));
     if (med === 'indice') {
       const bs = anosBase(), vs = pts.filter((p) => p && bs.includes(p.a) && p.v != null).map((p) => p.v);
       const base = vs.length ? vs.reduce((s, x) => s + x, 0) / vs.length : null;
@@ -1163,10 +1227,11 @@
     const cp = rampa('pre', 5, pre.length), cq = rampa('pos', 5, pos.length);
     return anos.map((a) => a < T0 ? cp[pre.indexOf(a)] : a > T0 ? cq[pos.indexOf(a)] : 'var(--a2020)');
   }
-  function xdicaAno(i, med = S.med) {
-    const a = R.anos[i], m = mesesDe(a);
+  function xdicaAnoDe(a, med = S.med) {
+    const m = mesesDe(a);
     return `${a}` + (M.transicao.includes(a) ? ' · início da pandemia' : '') + (m < 12 ? ` · ${m} de 12 meses` + (med === 'casos' && S.parcial === 'anual' ? ' (anualizado)' : '') : '');
   }
+  const xdicaAno = (i, med = S.med) => xdicaAnoDe(R.anos[i], med);
   const extraDe = (med) => (p) => med === 'casos' ? (p.parcial && S.parcial === 'anual' ? ` · ${fmt(p.casos)} registrados` : '') : ` · ${fmt(p.casos)} casos`;
   const extraMed = (p) => extraDe(S.med)(p);
   function figura(sec, pat, titulo, sub, series, larga, o) {
@@ -1188,10 +1253,10 @@
   }
   const baseAnos = (med = S.med) => ({ xs: R.anos, xrot: R.anos.map(String), banda2020: true, xdica: (i) => xdicaAno(i, med) });
 
-  // Razao entre dois itens, antes e depois da pandemia, e a mudanca da razao (interacao item x periodo).
+  // Itens com o mesmo periodo: razao antes e depois da pandemia e mudanca da razao (interacao item x periodo).
   // Poisson com correcao de sobredispersao; com correcao por idade, um estrato por faixa etaria.
-  function comparaItens(ref, it, col, corr) {
-    const anosOk = R.anos.filter((a) => !M.transicao.includes(a) && mesesDe(a) >= 12);
+  function comparaItens(ref, it, col, corr, anos) {
+    const anosOk = anos.filter((a) => !M.transicao.includes(a) && mesesDe(a) >= 12);
     const J = E.janela(anosOk, M.pre, M.pos, M.simetrico !== 0);
     const r = { J, ok: false, ajusteIdade: false };
     if (J.pre.length < 3 || J.pos.length < 3 || (corr !== 'nenhuma' && !temPop)) return r;
@@ -1224,57 +1289,144 @@
       mudanca: ic(A.b[k + 2], A.V[k + 2][k + 2])
     });
   }
-  function sobrepoe(a, b) {
-    return a.cods.some((c) => b.cods.some((d) => c.startsWith(d) || d.startsWith(c))) && a.sx.some((s) => b.sx.includes(s)) && a.f0 <= b.f1 && b.f0 <= a.f1;
+  // Cada item no seu periodo (anos completos): razao = taxa (ou casos por ano) do item / da referencia.
+  function comparaPeriodos(ref, it, col, corr) {
+    const r = { ok: false, ajusteIdade: false };
+    const aR = anosCompletos(ref), aI = anosCompletos(it);
+    if (!aR.length || !aI.length || (corr !== 'nenhuma' && !temPop)) return r;
+    const porIdade = corr === 'idade' && ref.fxs.join() === it.fxs.join();
+    const estratos = porIdade ? ref.fxs.map((f) => [f]) : [null];
+    const dados = [];
+    [[ref, aR, 0], [it, aI, 1]].forEach(([obj, anos, eIt]) => anos.forEach((a) => estratos.forEach((fs, j) => {
+      let c = 0, p = 0;
+      obj.sx.forEach((s) => (fs || obj.fxs).forEach((f) => { c += val(obj.agg, s, f, a, col); p += popDe(a, s, f); }));
+      if (corr !== 'nenhuma' && !(p > 0)) return;
+      dados.push({ j, eIt, c, off: corr === 'nenhuma' ? 0 : Math.log(p) });
+    })));
+    const usados = [...new Set(dados.map((d) => d.j))].filter((j) => dados.some((d) => d.j === j && d.c > 0));
+    const k = usados.length;
+    if (!k) return r;
+    const X = [], y = [], off = [];
+    dados.filter((d) => usados.includes(d.j)).forEach((d) => {
+      const l = new Array(k + 1).fill(0); l[usados.indexOf(d.j)] = 1; l[k] = d.eIt;
+      X.push(l); y.push(d.c); off.push(d.off);
+    });
+    const A = E.glmPoisson(X, y, off);
+    if (!A.ok) return r;
+    const q = E.tQuantil(0.975, A.df), se = Math.sqrt(A.V[k][k]), b = A.b[k];
+    return { ok: true, ajusteIdade: porIdade, rr: [Math.exp(b), Math.exp(b - q * se), Math.exp(b + q * se), E.tPvalor(b / se, A.df)] };
   }
+  // valor de um item no periodo (anos completos): casos por ano, taxa por milhao ou taxa padronizada por idade
+  function valorPeriodo(agg, sxs, fxs, anos, col, med) {
+    if (!anos.length) return null;
+    let c = 0, x = 0;
+    anos.forEach((a) => sxs.forEach((s) => fxs.forEach((f) => { c += val(agg, s, f, a, col); x += popDe(a, s, f); })));
+    let v = null;
+    if (med === 'casos') v = c / anos.length;
+    else if (med === 'taxa') v = x > 0 ? c / x * 1e6 : null;
+    else {
+      let soma = 0, pesos = 0;
+      fxs.forEach((f) => {
+        const ps = popDe(PADRAO, 1, f) + popDe(PADRAO, 2, f);
+        let n = 0, pa = 0;
+        anos.forEach((a) => sxs.forEach((s) => { n += val(agg, s, f, a, col); pa += popDe(a, s, f); }));
+        if (ps > 0 && pa > 0) { soma += ps * n / pa * 1e6; pesos += ps; }
+      });
+      v = pesos > 0 ? soma / pesos : null;
+    }
+    return { v, casos: c, porAno: c / anos.length, pop: x, n: anos.length };
+  }
+  function sobrepoe(a, b) {
+    return a.cods.some((c) => b.cods.some((d) => c.startsWith(d) || d.startsWith(c))) && a.sx.some((s) => b.sx.includes(s)) &&
+      a.f0 <= b.f1 && b.f0 <= a.f1 && a.a0 <= b.a1 && b.a0 <= a.a1;
+  }
+  const faixaAnos = (v) => v.length ? (v.length > 1 ? `${v[0]}–${v[v.length - 1]}` : `${v[0]}`) : '–';
   function comparacao(col, titulo) {
-    const itens = R.itens, varia = variacao(itens), cores = coresItens(itens, varia), corr = S.cmp.corr;
+    const itens = R.itens, varia = variacao(itens), cores = coresItens(itens, varia), corr = S.cmp.corr, quais = S.cmp.graf;
     const med = corr === 'nenhuma' ? 'casos' : corr === 'pop' ? 'taxa' : 'padr', fmtV = fmtMed(med), uni = unidade(med);
     const refIt = S.cmp.itens[S.cmp.ref], iRef = Math.max(0, itens.findIndex((it) => refIt && it.slot === refIt.slot));
-    const comuns = comunsItens(itens, varia);
-    const ser = itens.map((it, i) => {
-      const nome = rotuloItem(it, varia);
-      return { nome, curto: encurta(nome), cor: cores[i], marca: it.slot, pts: serie(it.agg, it.sx, it.fxs, med, col), meta: { sexo: txtSexo(it.sx), idade: txtFaixas(it.f0, it.f1) } };
-    });
-    const r0 = ser[iRef];
-    const razoes = ser.filter((_, i) => i !== iRef).map((s) => Object.assign({}, s, {
-      pts: s.pts.map((p, j) => { const q = r0.pts[j]; return p && q ? { a: p.a, v: okp(p) && okp(q) && q.v > 0 ? p.v / q.v : null, casos: p.casos, ref: q.casos, m: p.m, parcial: p.parcial } : null; })
+    const comuns = comunsItens(itens, varia), anosC = R.anosCmp, nomes = itens.map((it) => rotuloItem(it, varia));
+    const ser = itens.map((it, i) => ({
+      nome: nomes[i], curto: encurta(nomes[i]), cor: cores[i], marca: it.slot,
+      pts: serie(it.agg, it.sx, it.fxs, med, col, false, anosC).map((p) => p && (p.a < it.a0 || p.a > it.a1) ? null : p),
+      meta: { sexo: txtSexo(it.sx), idade: txtFaixas(it.f0, it.f1), periodo: txtPer(it) }
     }));
-    const figs = [
-      figura('cmp', '', `${cap(uni)}: ${ser.map((s) => s.nome).join(' × ')}`, `${cap(comuns.join(' · ') || 'itens escolhidos')} · ${txtAnos()}`, ser, true,
-        Object.assign(baseAnos(med), { fmtV, extra: extraDe(med), med, aria: 'Comparação entre os itens escolhidos' })),
-      figura('cmp', '', `Razão em relação a ${r0.nome}`, `Cada item ÷ ${r0.nome}, ano a ano (${corr === 'nenhuma' ? 'número de casos' : corr === 'pop' ? 'taxas por milhão' : 'taxas padronizadas por idade'}). Linha tracejada em 1 = igual à referência.`, razoes, true,
-        Object.assign(baseAnos(med), { fmtV: (v) => fmt(v, 2), linhaRef: 1, med: 'razao', extra: (p) => ` · ${fmt(p.casos)} e ${fmt(p.ref)} casos`, aria: 'Razão em relação à referência' }))
-    ];
-    // tabela: razoes antes, depois e mudanca, com p (Holm opcional)
-    const res = itens.map((it, i) => i === iRef ? null : comparaItens(itens[iRef], it, col, corr));
-    const ps = {};
-    ['antes', 'depois', 'mudanca'].forEach((c) => { const v = res.map((r) => r && r.ok ? r[c][3] : null); ps[c] = S.cmp.holm ? E.holm(v) : v; });
-    const J = (res.find((r) => r) || {}).J || { pre: [], pos: [] };
-    const per = (v) => v.length ? (v.length > 1 ? `${v[0]}–${v[v.length - 1]}` : `${v[0]}`) : '–';
-    const media = (pts, anos) => { const v = pts.filter((p) => okp(p) && anos.includes(p.a)).map((p) => p.v); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
-    const cel = (r, c, i) => {
-      if (!r || !r.ok) return '<td>–</td><td>–</td>';
-      const [e, lo, hi] = r[c], p = ps[c][i], sig = p != null && p < 0.05;
-      return `<td class="${sig ? 'sig' : ''}">${fmt(e, 2)} (${fmt(lo, 2)}–${fmt(hi, 2)})</td><td>${fp(p)}</td>`;
-    };
-    const linhasT = ser.map((s, i) => `<tr><td class="esq">${chave(s.cor, s.marca)}${esc(s.nome)}</td><td>${fmtV(media(s.pts, J.pre))} → ${fmtV(media(s.pts, J.pos))}</td>` +
-      (i === iRef ? '<td colspan="6" class="esq exc">referência</td>' : cel(res[i], 'antes', i) + cel(res[i], 'depois', i) + cel(res[i], 'mudanca', i)) + '</tr>').join('');
-    nTab++;
-    const pRot = S.cmp.holm ? 'p (Holm)' : 'p';
+    const sub = cap(comuns.join(' · ') || 'itens escolhidos'), r0 = ser[iRef], figs = [], notasF = [];
+    const baseC = { xs: anosC, xrot: anosC.map(String), banda2020: true, xdica: (i) => xdicaAnoDe(anosC[i], med) };
+    if (quais.includes('anos'))
+      figs.push(figura('cmp', '', `${cap(uni)}: ${nomes.join(' × ')}`, sub + (varia.periodo ? ' · cada linha aparece só no período do seu item' : ''), ser, true,
+        Object.assign({}, baseC, { fmtV, extra: extraDe(med), med, aria: 'Comparação entre os itens ao longo dos anos' })));
+    const fU = FXS.filter((f) => itens.some((it) => f >= it.f0 && f <= it.f1));
+    if (quais.includes('idade') && fU.length >= 2) {
+      const medP = med === 'padr' ? 'taxa' : med, fmtP = fmtMed(medP);
+      const serP = itens.map((it, i) => {
+        const anos = anosCompletos(it);
+        return { nome: nomes[i], curto: encurta(nomes[i]), cor: cores[i], marca: it.slot, meta: ser[i].meta,
+          pts: fU.map((f) => {
+            if (f < it.f0 || f > it.f1) return null;
+            const r = valorPeriodo(it.agg, it.sx, [f], anos, col, medP);
+            return r && { v: r.v, casos: r.casos, pop: r.pop, m: 12, parcial: false, nAnos: r.n };
+          }) };
+      });
+      const uniP = medP === 'casos' ? 'Casos por ano (média do período)' : `${cap(nomeConta())} por milhão de habitantes (média do período)`;
+      figs.push(figura('cmp', '', `${uniP}, por faixa etária: ${nomes.join(' × ')}`, `${sub} · anos completos do período de cada item` + (med === 'padr' ? ' · dentro de uma faixa, a taxa padronizada é a própria taxa da faixa' : ''), serP, true,
+        { xs: fU, xrot: fU.map(rotFx), banda2020: false, xdica: (i) => `${rotFx(fU[i])} anos`, fmtV: fmtP, med: medP + '_periodo',
+          extra: (p) => ` · ${fmt(p.casos)} casos em ${p.nAnos} ano${p.nAnos > 1 ? 's' : ''}`, aria: 'Perfil por faixa etária de cada item' }));
+    }
+    if (quais.includes('razao') && itens.length > 1) {
+      const razoes = ser.filter((_, i) => i !== iRef).map((s) => Object.assign({}, s, {
+        pts: s.pts.map((p, j) => { const q = r0.pts[j]; return okp(p) && okp(q) && q.v > 0 ? { a: p.a, v: p.v / q.v, casos: p.casos, ref: q.casos, m: p.m, parcial: p.parcial } : null; })
+      }));
+      if (razoes.some((s) => s.pts.some(okp)))
+        figs.push(figura('cmp', '', `Razão em relação a ${r0.nome}`, `Cada item ÷ ${r0.nome}, ano a ano, nos anos em comum (${corr === 'nenhuma' ? 'número de casos' : corr === 'pop' ? 'taxas por milhão' : 'taxas padronizadas por idade'}). Linha tracejada em 1 = igual à referência.`, razoes, true,
+          Object.assign({}, baseC, { fmtV: (v) => fmt(v, 2), linhaRef: 1, med: 'razao', extra: (p) => ` · ${fmt(p.casos)} e ${fmt(p.ref)} casos`, aria: 'Razão em relação à referência' })));
+      else notasF.push('O gráfico da razão ano a ano não aparece porque os itens não têm anos em comum com a referência; a razão entre os períodos está na tabela.');
+    }
+    // tabela 1: cada item no seu periodo
+    const resP = itens.map((it, i) => i === iRef ? null : comparaPeriodos(itens[iRef], it, col, corr));
+    const pBrutos = resP.map((r) => r && r.ok ? r.rr[3] : null), pP = S.cmp.holm ? E.holm(pBrutos) : pBrutos;
+    const pRot = S.cmp.holm && itens.length > 2 ? 'p (Holm)' : 'p';
+    const linA = ser.map((s, i) => {
+      const an = anosCompletos(itens[i]), v = valorPeriodo(itens[i].agg, itens[i].sx, itens[i].fxs, an, col, med), r = resP[i], p = pP[i], sig = p != null && p < 0.05;
+      return `<tr><td class="esq">${chave(s.cor, s.marca)}${esc(s.nome)}</td><td>${an.length ? `${faixaAnos(an)} (${an.length})` : 'sem ano completo'}</td>` +
+        `<td>${v ? fmt(v.casos) : '–'}</td><td>${v && v.v != null ? fmtV(v.v) : '–'}</td>` +
+        (i === iRef ? '<td colspan="2" class="esq exc">referência</td>' : r && r.ok ? `<td class="${sig ? 'sig' : ''}">${fmt(r.rr[0], 2)} (${fmt(r.rr[1], 2)}–${fmt(r.rr[2], 2)})</td><td>${fp(p)}</td>` : '<td>–</td><td>–</td>') + '</tr>';
+    }).join('');
     const notasT = [];
-    if (corr === 'idade' && res.some((r) => r && r.ok && !r.ajusteIdade)) notasT.push('Itens com faixas de idade diferentes da referência não podem ser ajustados por idade entre si: para eles a razão do teste é bruta (taxa por milhão).');
+    if (corr === 'idade' && resP.some((r) => r && r.ok && !r.ajusteIdade)) notasT.push('Itens com faixas de idade diferentes da referência não podem ser ajustados por idade entre si: para eles a razão do teste é bruta (taxa por milhão).');
     const sob = [];
-    itens.forEach((a, i) => itens.forEach((b, j) => { if (j > i && sobrepoe(a, b)) sob.push(`${ser[i].nome} e ${ser[j].nome}`); }));
-    if (sob.length) notasT.push(`Atenção: ${sob.join('; ')} contam registros em comum; os testes supõem itens independentes.`);
-    const tabela = `<p class="sdesc" style="margin-top:14px"><b>Tabela ${nTab}.</b> Comparação com ${esc(r0.nome)}: antes = ${per(J.pre)}, depois = ${per(J.pos)} (mesmo número de anos; 2020 e anos incompletos fora).</p>` +
-      `<div class="rolagem"><table><thead><tr><th class="esq">Item</th><th>Média ${corr === 'nenhuma' ? 'de casos' : 'da taxa'}<br>antes → depois</th><th>Razão antes<br>(IC 95%)</th><th>${pRot}</th><th>Razão depois<br>(IC 95%)</th><th>${pRot}</th><th>Mudança da razão<br>(IC 95%)</th><th>${pRot}</th></tr></thead><tbody>${linhasT}</tbody></table></div>` +
-      `<p class="tnota"><b>Razão</b> = item ÷ ${esc(r0.nome)} (${corr === 'nenhuma' ? 'número de casos, sem correção' : corr === 'pop' ? 'taxa por milhão, corrigida pela população' : 'ajustada por faixa etária e corrigida pela população'}). ` +
-      `<b>Mudança da razão</b> = razão depois ÷ razão antes: p &lt; 0,05 indica que a diferença entre os itens mudou depois da pandemia. ` +
-      `Regressão de Poisson com correção de sobredispersão${S.cmp.holm ? (itens.length > 2 ? `; p corrigido por Holm entre as ${itens.length - 1} comparações de cada coluna` : '; com uma só comparação, a correção de Holm não muda o p') : '; p sem correção para comparações múltiplas'}. Em negrito, p &lt; 0,05.` +
-      (notasT.length ? ' ' + notasT.join(' ') : '') + '</p>';
-    const desc = `Itens escolhidos: ${ser.map((s) => esc(s.nome)).join(' × ')}${comuns.length ? ` (${esc(comuns.join(' · '))})` : ''}. ${esc(DICA_CORR[corr])}`;
-    return secao('cmp', titulo, desc, figs, false, tabela);
+    itens.forEach((a, i) => itens.forEach((b, j) => { if (j > i && sobrepoe(a, b)) sob.push(`${nomes[i]} e ${nomes[j]}`); }));
+    if (sob.length) notasT.push(`Atenção: ${sob.join('; ')} contam registros em comum (mesma patologia, sexo, idade e anos); os testes supõem itens independentes.`);
+    const holmTxt = S.cmp.holm ? (itens.length > 2 ? `; p corrigido por Holm entre as ${itens.length - 1} comparações` : '; com uma só comparação, a correção de Holm não muda o p') : '; p sem correção para comparações múltiplas';
+    nTab++;
+    let tabs = `<p class="sdesc" style="margin-top:14px"><b>Tabela ${nTab}.</b> Cada item no seu período (anos completos), comparado com ${esc(r0.nome)}.</p>` +
+      `<div class="rolagem"><table><thead><tr><th class="esq">Item</th><th>Anos usados</th><th>Casos no<br>período</th><th>${corr === 'nenhuma' ? 'Casos<br>por ano' : corr === 'pop' ? 'Taxa por milhão<br>no período' : 'Taxa padronizada<br>no período'}</th><th>Razão<br>(IC 95%)</th><th>${pRot}</th></tr></thead><tbody>${linA}</tbody></table></div>` +
+      `<p class="tnota"><b>Razão</b> = ${corr === 'nenhuma' ? 'casos por ano' : corr === 'pop' ? 'taxa por milhão' : 'taxa ajustada por idade'} do item ÷ a de ${esc(r0.nome)}, cada um no seu período (anos completos; 2020 entra se estiver no período escolhido). ` +
+      `Regressão de Poisson com correção de sobredispersão${corr === 'idade' ? ' e um estrato por faixa etária' : ''}${holmTxt}. Em negrito, p &lt; 0,05.` + (notasT.length ? ' ' + notasT.join(' ') : '') + '</p>';
+    // tabela 2: mesmo periodo para todos, cobrindo antes e depois de 2020 -> razao antes, depois e mudanca
+    if (E && itens.every((it) => it.a0 === itens[0].a0 && it.a1 === itens[0].a1)) {
+      const anosPer = anosDe(S.f).filter((a) => a >= itens[0].a0 && a <= itens[0].a1);
+      const res = itens.map((it, i) => i === iRef ? null : comparaItens(itens[iRef], it, col, corr, anosPer));
+      if (res.some((r) => r && r.ok)) {
+        const ps = {};
+        ['antes', 'depois', 'mudanca'].forEach((c) => { const v = res.map((r) => r && r.ok ? r[c][3] : null); ps[c] = S.cmp.holm ? E.holm(v) : v; });
+        const J = res.find((r) => r).J;
+        const media = (pts, anos) => { const v = pts.filter((p) => okp(p) && anos.includes(p.a)).map((p) => p.v); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+        const cel = (r, c, i) => {
+          if (!r || !r.ok) return '<td>–</td><td>–</td>';
+          const [e, lo, hi] = r[c], p = ps[c][i], sig = p != null && p < 0.05;
+          return `<td class="${sig ? 'sig' : ''}">${fmt(e, 2)} (${fmt(lo, 2)}–${fmt(hi, 2)})</td><td>${fp(p)}</td>`;
+        };
+        const linB = ser.map((s, i) => `<tr><td class="esq">${chave(s.cor, s.marca)}${esc(s.nome)}</td><td>${fmtV(media(s.pts, J.pre))} → ${fmtV(media(s.pts, J.pos))}</td>` +
+          (i === iRef ? '<td colspan="6" class="esq exc">referência</td>' : cel(res[i], 'antes', i) + cel(res[i], 'depois', i) + cel(res[i], 'mudanca', i)) + '</tr>').join('');
+        nTab++;
+        tabs += `<p class="sdesc" style="margin-top:14px"><b>Tabela ${nTab}.</b> Antes × depois da pandemia, com ${esc(r0.nome)} como referência: antes = ${faixaAnos(J.pre)}, depois = ${faixaAnos(J.pos)} (mesmo número de anos; 2020 e anos incompletos fora).</p>` +
+          `<div class="rolagem"><table><thead><tr><th class="esq">Item</th><th>Média ${corr === 'nenhuma' ? 'de casos' : 'da taxa'}<br>antes → depois</th><th>Razão antes<br>(IC 95%)</th><th>${pRot}</th><th>Razão depois<br>(IC 95%)</th><th>${pRot}</th><th>Mudança da razão<br>(IC 95%)</th><th>${pRot}</th></tr></thead><tbody>${linB}</tbody></table></div>` +
+          `<p class="tnota"><b>Mudança da razão</b> = razão depois ÷ razão antes: p &lt; 0,05 indica que a diferença entre os itens mudou depois da pandemia. Mesmo modelo da tabela anterior, com um termo para antes/depois e a interação.</p>`;
+      }
+    }
+    const desc = `Itens escolhidos: ${nomes.map(esc).join(' × ')}${comuns.length ? ` (${esc(comuns.join(' · '))})` : ''}. ${esc(DICA_CORR[corr])}` + (notasF.length ? ' ' + esc(notasF.join(' ')) : '');
+    return secao('cmp', titulo, desc, figs, false, tabs);
   }
 
   function cabecalho() {
@@ -1294,9 +1446,9 @@
       const pats = [...new Map(R.itens.map((it) => [chaveCods(it.cods), `${it.pnome}: ${it.cods.map(rotulo).join(', ')}`])).values()];
       const linhasC = [
         ['O que conta', `${cap(nomeConta())} (${nomeTipo().toLowerCase()})`],
-        ['Itens', R.itens.map((it) => `${it.pnome} · ${txtSexo(it.sx)} · ${txtFaixas(it.f0, it.f1)}`).join(' × ')],
+        ['Itens', R.itens.map(txtItem).join(' × ')],
         ['Correção', cap(NCORR[S.cmp.corr]) + (S.cmp.holm && R.itens.length > 2 ? '; p com correção de Holm' : '')],
-        ['Período', periodo], ['Patologias', pats.join(' · ')], ['Dados', dados]
+        ['Período', faixaAnos(R.anosCmp)], ['Patologias', pats.join(' · ')], ['Dados', dados]
       ];
       $('r-filtros').innerHTML = linhasC.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
       $('r-obs').hidden = !S.obs.trim(); $('r-obs').textContent = S.obs.trim();
@@ -1310,7 +1462,7 @@
       [S.secs.has('cmp') && R.itens.length > 1 ? 'Idade (demais partes)' : 'Idade', cap(txtIdade(S.fx))],
       ['Período', periodo],
       ['Patologias', R.series.map((s) => `${s.nome}: ${s.cods.map(rotulo).join(', ')}`).join(' · ') || '–'],
-      ...(S.secs.has('cmp') && R.itens.length > 1 ? [['Comparação sob medida', R.itens.map((it) => `${it.pnome} · ${txtSexo(it.sx)} · ${txtFaixas(it.f0, it.f1)}`).join(' × ') + ` · correção ${NCORR[S.cmp.corr]}`]] : []),
+      ...(S.secs.has('cmp') && R.itens.length > 1 ? [['Comparação sob medida', R.itens.map(txtItem).join(' × ') + ` · correção ${NCORR[S.cmp.corr]}`]] : []),
       ['Dados', dados]
     ];
     $('r-filtros').innerHTML = itens.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
@@ -1469,6 +1621,7 @@
     const anos = anosIntervalo();
     R = { anos, parcial: anos.filter((a) => mesesDe(a) < 12), series: validas.map((s) => Object.assign({}, s, { agg: agrega(S.f, S.t, s.cods) })),
           itens: itensOk.map((it) => Object.assign({}, it, { agg: agrega(S.f, S.t, it.cods), fxs: fxsDe(it) })) };
+    R.anosCmp = itensOk.length ? anosDe(S.f).filter((a) => a >= Math.min(...itensOk.map((it) => it.a0)) && a <= Math.max(...itensOk.map((it) => it.a1))) : [];
     cabecalho();
     monta();
     $('relatorio').classList.remove('carregando'); estado('');
@@ -1492,11 +1645,11 @@
   $('baixar').addEventListener('click', () => {
     if (!R || !GRAFS.length) return;
     const n = (v, d = 4) => v == null || !isFinite(v) ? '' : String(+v.toFixed(d)).replace('.', ',');
-    const L = [['figura', 'parte', 'patologia', 'linha', 'x', 'valor', 'casos', 'populacao', 'meses', 'medida', 'base', 'criterio', 'sexo', 'idade'].join(';')];
+    const L = [['figura', 'parte', 'patologia', 'linha', 'x', 'valor', 'casos', 'populacao', 'meses', 'medida', 'base', 'criterio', 'sexo', 'idade', 'periodo'].join(';')];
     GRAFS.forEach((g) => g.o.series.forEach((s) => s.pts.forEach((p, i) => {
       if (!p) return;
       L.push([g.fig, g.sec, g.pat || s.nome, s.nome, g.o.xrot[i], n(p.v), p.casos, n(p.pop, 0), p.m, g.o.med || (g.sec === 'letal' ? 'letalidade_%' : S.med), S.f, S.t,
-        (s.meta && s.meta.sexo) || txtSexo(S.sx), (s.meta && s.meta.idade) || txtIdade(S.fx)]
+        (s.meta && s.meta.sexo) || txtSexo(S.sx), (s.meta && s.meta.idade) || txtIdade(S.fx), (s.meta && s.meta.periodo) || txtAnos()]
         .map((c) => /[;"\n]/.test(String(c)) ? `"${String(c).replace(/"/g, '""')}"` : c).join(';'));
     })));
     const blob = new Blob(['﻿' + L.join('\r\n')], { type: 'text/csv;charset=utf-8' });
