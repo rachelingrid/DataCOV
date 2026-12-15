@@ -10,6 +10,9 @@
     --surface-0: #f4f3ef; --surface-1: #fcfcfb; --surface-2: #efeee8; --border: #dddcd5; --grid: #e8e7e1;
     --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #7a7974;
     --pre: #2a78d6; --pos: #eb6834; --trans: #9a998f; --ink: #33322f; --aviso: #c98500;
+    --eixo: #c2c2c2; --banda: rgba(11,11,11,.055);
+    --c1: #257de0; --c2: #f47230; --c3: #00b894; --c4: #f2a600; --c5: #ee7fac; --c6: #008a17; --c7: #6a4ce2; --c8: #ec4647;
+    --sx1: #6a4ce2; --sx2: #00b894;
   }
   @media (prefers-color-scheme: dark) {
     :root:where(:not([data-theme="light"])) {
@@ -17,6 +20,9 @@
       --surface-0: #121211; --surface-1: #1a1a19; --surface-2: #232321; --border: #34332f; --grid: #2a2a27;
       --text-primary: #ffffff; --text-secondary: #c3c2b7; --text-muted: #8f8e85;
       --pre: #3987e5; --pos: #d95926; --trans: #75746c; --ink: #e6e5de; --aviso: #eda100;
+      --eixo: #474747; --banda: rgba(255,255,255,.06);
+      --c1: #338ced; --c2: #e76624; --c3: #00a888; --c4: #d28e05; --c5: #e24d8b; --c6: #0aac23; --c7: #9887ef; --c8: #eb6263;
+      --sx1: #9887ef; --sx2: #00a888;
     }
   }
   :root[data-theme="dark"] {
@@ -24,6 +30,9 @@
     --surface-0: #121211; --surface-1: #1a1a19; --surface-2: #232321; --border: #34332f; --grid: #2a2a27;
     --text-primary: #ffffff; --text-secondary: #c3c2b7; --text-muted: #8f8e85;
     --pre: #3987e5; --pos: #d95926; --trans: #75746c; --ink: #e6e5de; --aviso: #eda100;
+    --eixo: #474747; --banda: rgba(255,255,255,.06);
+    --c1: #338ced; --c2: #e76624; --c3: #00a888; --c4: #d28e05; --c5: #e24d8b; --c6: #0aac23; --c7: #9887ef; --c8: #eb6263;
+    --sx1: #9887ef; --sx2: #00a888;
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--surface-0); color: var(--text-primary);
@@ -85,7 +94,7 @@
   .rolagem { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
   th, td { padding: 5px 7px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; }
-  th:nth-child(-n+2), td:nth-child(-n+2) { text-align: left; }
+  #tabela th:nth-child(-n+3), #tabela td:nth-child(-n+3) { text-align: left; }
   th { color: var(--text-secondary); font-weight: 500; }
   th.pre { box-shadow: inset 0 -2px var(--pre); } th.pos { box-shadow: inset 0 -2px var(--pos); } th.tr { box-shadow: inset 0 -2px var(--trans); }
   tr.total td { font-weight: 600; border-top: 2px solid var(--border); }
@@ -99,10 +108,82 @@
   .seg button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1); }
   .cabsec { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
   #resultado[hidden] { display: none; }
+  .bt.peq { font-size: 12px; padding: 4px 10px; color: var(--text-secondary); }
+  /* caixas para marcar linhas da tabela (colunas fixas ao rolar para o lado) */
+  #tabela th.sel, #tabela td.sel { position: sticky; left: 0; z-index: 1; background: var(--surface-1); text-align: center; width: 46px; min-width: 46px; padding: 4px; font-size: 10.5px; }
+  #tabela th:nth-child(2), #tabela td:nth-child(2) { position: sticky; left: 46px; z-index: 1; background: var(--surface-1); width: 74px; min-width: 74px; }
+  #tabela th:nth-child(3), #tabela td:nth-child(3) { position: sticky; left: 120px; z-index: 1; background: var(--surface-1); width: 58px; min-width: 58px; box-shadow: 1px 0 0 var(--grid); }
+  #tabela td.sel input { width: 18px; height: 18px; cursor: pointer; accent-color: var(--text-primary); margin: 0; }
+  #tabela tr.marc td { background: var(--surface-2); }
+  /* comparacao das linhas marcadas */
+  .tg { font: inherit; font-size: 12.5px; padding: 4px 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-secondary); cursor: pointer; font-variant-numeric: tabular-nums; }
+  .tg[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1); border-color: var(--text-primary); }
+  .tg.t20 { border-style: dashed; }
+  .anos { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }
+  .it-cmp { border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px; margin-bottom: 6px; background: var(--surface-1); }
+  .it-cab { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+  .it-cab .rf { font-size: 11px; color: var(--text-muted); background: var(--surface-2); border-radius: 999px; padding: 1px 8px; }
+  .it-cab .esp { flex: 1; }
+  .it-cab .x { border: 0; background: transparent; color: var(--text-muted); cursor: pointer; font-size: 18px; line-height: 1; padding: 0 4px; }
+  .ch { display: inline-block; width: 26px; height: 12px; vertical-align: -1px; margin-right: 6px; }
+  .leg-cmp { display: flex; gap: 4px 14px; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); margin: 2px 0 4px; }
+  .fig-cmp { margin: 12px 0 0; }
+  .fig-cmp figcaption { font-size: 13.5px; font-weight: 600; }
+  #graf-cmp svg text { font-size: 10.5px; font-variant-numeric: tabular-nums; }
+  #graf-cmp svg text.fim .fn { fill: var(--text-secondary); }
+  #graf-cmp svg text.fim .fv { fill: var(--text-primary); font-weight: 600; }
+  #cmp h3 { font-size: 13.5px; margin: 14px 0 4px; }
+  .t-cmp th, .t-cmp td { text-align: right; }
+  .t-cmp th:first-child, .t-cmp td:first-child { text-align: left; }
+  .t-cmp th { vertical-align: bottom; }
+  .cs { display: block; font-size: 10.5px; color: var(--text-muted); font-weight: 400; }
+  .sigt { font-weight: 700; }
+  /* barra fixa (linhas marcadas) e barra do modo relatorio */
+  main { padding-bottom: 96px; }
+  .barra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap;
+           padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--surface-0); border-top: 1px solid var(--border); }
+  .barra[hidden] { display: none; }
+  .barra-r { display: none; position: sticky; top: 0; z-index: 6; gap: 8px; flex-wrap: wrap; align-items: center; padding: 10px 0; margin-bottom: 8px; background: var(--surface-0); }
+  .so-rel { display: none; }
+  .marca-rel { font-size: 12px; color: var(--text-muted); margin: 0 0 4px; }
+  body.modo-relatorio .barra-r { display: flex; }
+  body.modo-relatorio .so-rel { display: block; }
+  body.modo-relatorio main > .nav, body.modo-relatorio main > h1, body.modo-relatorio main > .sub,
+  body.modo-relatorio section[aria-label="Seleção"], body.modo-relatorio .no-rel, body.modo-relatorio #baixar, body.modo-relatorio .barra { display: none !important; }
+  body.modo-relatorio #cmp.sem-cmp { display: none; }
+  body.modo-relatorio #tabela .sel { display: none; }
   @media (max-width: 640px) {
     .grade { grid-template-columns: 44px 1fr 1fr; gap: 0 8px; }
     .forest { grid-template-columns: 1fr; }
     h1 { font-size: 20px; }
+  }
+  /* impressao: A4 deitado (a tabela e larga), so os resultados, sempre em cores claras */
+  @page { size: A4 landscape; margin: 10mm; }
+  @media print {
+    :root, :root[data-theme] {
+      color-scheme: light;
+      --surface-0: #ffffff; --surface-1: #ffffff; --surface-2: #f2f1ec; --border: #d6d5ce; --grid: #e6e5df; --eixo: #b9b8b2; --banda: rgba(11,11,11,.06);
+      --text-primary: #0b0b0b; --text-secondary: #46453f; --text-muted: #6b6a64;
+      --pre: #2a78d6; --pos: #eb6834; --trans: #9a998f; --ink: #33322f; --aviso: #c98500;
+      --c1: #257de0; --c2: #f47230; --c3: #00b894; --c4: #f2a600; --c5: #ee7fac; --c6: #008a17; --c7: #6a4ce2; --c8: #ec4647;
+      --sx1: #6a4ce2; --sx2: #00b894;
+    }
+    html, body { background: #fff; }
+    body { font-size: 10pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    main { max-width: none; padding: 0; }
+    main > .nav, main > h1, main > .sub, section[aria-label="Seleção"], .no-rel, .no-print, .barra, .barra-r, .dica, .seg, #baixar { display: none !important; }
+    .so-rel { display: block !important; }
+    #cmp.sem-cmp { display: none !important; }
+    .cartao { border: 0; padding: 0; margin: 0 0 12px; background: transparent; border-radius: 0; }
+    .grade { max-width: 860px; }
+    .cel, .kpi, .fig-cmp, tr { break-inside: avoid; }
+    h2, h3 { break-after: avoid; }
+    table { font-size: 7.5pt; }
+    th, td { padding: 2px 4px; }
+    #tabela td, #tabela th { position: static !important; background: transparent !important; }
+    #tabela .sel { display: none !important; }
+    .rolagem { overflow: visible; }
+    a { color: inherit; text-decoration: none; }
   }
 </style>
 </head>
@@ -127,15 +208,23 @@
     <div class="chips" id="chips"><input type="text" id="busca" placeholder="ex.: I80.2, embolia, 0408050012" autocomplete="off" aria-label="Buscar código"></div>
     <div class="sugestoes"><ul id="sug" hidden></ul></div>
     <div class="acoes" style="margin-top:12px">
-      <button class="bt primario" id="gerar">Gerar comparação</button>
+      <button class="bt primario" id="gerar">Gerar estatísticas</button>
       <label class="opc"><input type="checkbox" id="todas-faixas"> incluir 0–19 e 90+</label>
     </div>
     <p class="aviso" id="aviso-sel" hidden></p>
   </section>
 
+  <div class="barra-r no-print" id="barra-rel">
+    <button class="bt" id="voltar">← Voltar à seleção</button>
+    <button class="bt primario" id="imprimir">Imprimir ou salvar PDF</button>
+    <button class="bt" id="baixar2">Baixar CSV</button>
+    <span class="rot" style="margin:0">No celular: toque em Imprimir e escolha "Salvar como PDF".</span>
+  </div>
+
   <div id="resultado" hidden>
     <section class="cartao">
-      <h2 id="r-titulo"></h2>
+      <p class="so-rel marca-rel" id="rel-data"></p>
+      <div class="cabsec"><h2 id="r-titulo"></h2><button class="bt primario no-rel" id="gerar-rel">Gerar relatório</button></div>
       <p class="sub" style="margin:0" id="r-sub"></p>
       <div class="kpis" id="kpis"></div>
       <p class="aviso" id="r-aviso" hidden></p>
@@ -170,7 +259,30 @@
 
     <section class="cartao">
       <div class="cabsec"><h2>Tabela</h2><button class="bt" id="baixar">Baixar CSV</button></div>
-      <div class="rolagem" id="tabela" style="margin-top:8px"></div>
+      <p class="sub no-rel" style="margin:4px 0 0">Marque a caixa da primeira coluna nas linhas que quer comparar (ex.: Homens 30-39 e Mulheres 40-49).</p>
+      <div id="tabela" style="margin-top:8px"></div>
+    </section>
+
+    <section class="cartao" id="cmp">
+      <h2>Comparação das linhas marcadas</h2>
+      <p class="sub no-rel" style="margin:0">Marque na tabela as linhas que quer comparar, escolha os anos e a correção: a comparação aparece aqui embaixo.</p>
+      <p class="so-rel sub" style="margin:0" id="cmp-resumo"></p>
+      <div class="no-rel">
+        <div id="cmp-itens" style="margin-top:10px"></div>
+        <div class="linha" style="margin-top:10px">
+          <label>Anos <select id="cmp-modo"><option value="mesmos">Os mesmos anos para todas as linhas</option><option value="cada">Anos diferentes para cada linha</option></select></label>
+          <label>Correção <select id="cmp-corr"><option value="pop">Pela população: taxa por milhão</option><option value="nenhuma">Nenhuma: número de casos</option></select></label>
+          <label>Referência das razões <select id="cmp-ref"></select></label>
+        </div>
+        <div id="cmp-anos-todos">
+          <p class="rot">Anos da comparação (2020 e o ano incompleto ficam fora por padrão)</p>
+          <div class="anos" id="cmp-anos"></div>
+          <div class="atalhos"><button class="bt peq" data-r="padrao">Todos sem 2020</button><button class="bt peq" data-r="antes">Só antes de 2020</button><button class="bt peq" data-r="depois">Só depois de 2020</button><button class="bt peq" data-r="limpa">Limpar</button></div>
+        </div>
+        <label class="opc"><input type="checkbox" id="cmp-holm"> corrigir os valores de p para comparações múltiplas (Holm)</label>
+        <div class="acoes" style="margin-top:10px"><button class="bt primario" id="cmp-aplicar">Aplicar comparação</button><button class="bt" id="gerar-rel2">Gerar relatório</button></div>
+      </div>
+      <div id="cmp-res"></div>
     </section>
   </div>
 
@@ -187,6 +299,11 @@
     <p id="gerado"></p>
   </section>
   <div class="dica" id="dica"></div>
+  <div class="barra no-print" id="barra-sel" hidden>
+    <span class="rot" id="barra-info" style="margin:0"></span>
+    <button class="bt" id="ver-cmp">Ver comparação</button>
+    <button class="bt primario" id="gerar-rel3">Gerar relatório</button>
+  </div>
 </main>
 
 <script src="cubo/meta.js"></script>
@@ -375,11 +492,11 @@
       }));
       ultimo = calcula(f, t, conta, cods, y);
       desenhaTudo();
-      location.hash = new URLSearchParams({ f, t, o: conta, m: $('s-medida').value, c: cods.join(','), fx: $('todas-faixas').checked ? 'todas' : 'adulto' }).toString();
+      salvaHash(new URLSearchParams({ f, t, o: conta, m: $('s-medida').value, c: cods.join(','), fx: $('todas-faixas').checked ? 'todas' : 'adulto' }));
     } catch (e) {
       $('aviso-sel').hidden = false; $('aviso-sel').textContent = 'Erro ao carregar os dados: ' + e.message;
     } finally {
-      $('gerar').disabled = false; $('gerar').textContent = 'Gerar comparação';
+      $('gerar').disabled = false; $('gerar').textContent = 'Gerar estatísticas';
     }
   }
 
@@ -453,7 +570,7 @@
     $('r-aviso').hidden = !avisos.length; $('r-aviso').innerHTML = avisos.join('<br>');
     $('g-sub').textContent = nomeMedida();
     $('f-sub').textContent = 'Taxa por milhão do mesmo sexo e faixa · 2020 excluído';
-    grade(); forest(); tabela();
+    grade(); forest(); tabela(); desenhaCmp();
   }
 
   function grade() {
@@ -529,14 +646,15 @@
 
   function tabela() {
     const U = ultimo, dec = decs(), anos = U.anos;
-    const cab = `<tr><th>Sexo</th><th>Faixa</th>${anos.map(a => `<th class="${M.pre.includes(a) ? 'pre' : M.transicao.includes(a) ? 'tr' : 'pos'}">${a}</th>`).join('')}<th>Média antes</th><th>Média depois</th><th>RR (IC95)</th><th>p Holm</th><th>Salto 2021 (IC95)</th><th>p Holm</th></tr>`;
+    const cab = `<tr><th class="sel" title="Marque para comparar">Marcar</th><th>Sexo</th><th>Faixa</th>${anos.map(a => `<th class="${M.pre.includes(a) ? 'pre' : M.transicao.includes(a) ? 'tr' : 'pos'}">${a}</th>`).join('')}<th>Média antes</th><th>Média depois</th><th>RR (IC95)</th><th>p Holm</th><th>Salto 2021 (IC95)</th><th>p Holm</th></tr>`;
     const lin = (ns, nfx, e, cls) => {
       const R = e.R, mm = (per) => { const u = e.serie.filter(d => d.jan && d.per === per); return u.length ? u.reduce((s, d) => s + (valor(d) || 0), 0) / u.length : null; };
-      return `<tr class="${cls || ''}"><td>${ns}</td><td>${nfx}</td>${e.serie.map(d => `<td class="${d.jan ? '' : 'exc'}">${fmt(valor(d), dec)}</td>`).join('')}` +
+      const k = cls ? 'total' : `${e.s}-${e.fx}`, on = marcados.includes(k);
+      return `<tr class="${cls || ''}${on ? ' marc' : ''}"><td class="sel"><input type="checkbox" data-k="${k}" aria-label="comparar ${ns} ${nfx}"${on ? ' checked' : ''}></td><td>${ns}</td><td>${nfx}</td>${e.serie.map(d => `<td class="${d.jan ? '' : 'exc'}">${fmt(valor(d), dec)}</td>`).join('')}` +
         `<td>${fmt(mm('pre'), dec)}</td><td>${fmt(mm('pos'), dec)}</td><td>${R.ok ? `${fmt(R.rr, 2)} (${fmt(R.rrInf, 2)}–${fmt(R.rrSup, 2)})` : '–'}</td><td>${fp(cls ? R.p : R.pHolm)}</td>` +
         `<td>${R.salto != null ? `${fmt(R.salto, 2)} (${fmt(R.saltoInf, 2)}–${fmt(R.saltoSup, 2)})` : '–'}</td><td>${fp(cls ? R.pSalto : R.pSaltoHolm)}</td></tr>`;
     };
-    $('tabela').innerHTML = `<table><thead>${cab}</thead><tbody>${U.est.map(e => lin(e.ns, e.nfx, e)).join('')}${lin('Total', 'todas', U.total, 'total')}</tbody></table>
+    $('tabela').innerHTML = `<div class="rolagem"><table><thead>${cab}</thead><tbody>${U.est.map(e => lin(e.ns, e.nfx, e)).join('')}${lin('Total', 'todas', U.total, 'total')}</tbody></table></div>
       <p class="sub" style="margin:8px 0 0">Valores em cinza: fora da comparação antes × depois (2020, ano incompleto ou ano sem par no outro período; este último ainda entra no cálculo da tendência). Na linha Total o p não é ajustado.</p>`;
   }
 
@@ -555,6 +673,290 @@
     a.download = `comparacao_${U.f}_${U.t}_${U.cods.join('-').slice(0, 60)}.csv`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
+
+  // ---------- comparacao entre linhas da tabela: a usuaria marca as linhas, escolhe os anos e a correcao ----------
+  let marcados = [];                                   // chaves na ordem em que foram marcadas: 'sexo-faixa' ou 'total'
+  const CMP = { modo: 'mesmos', anos: null, anosItem: {}, corr: null, ref: 0, holm: true };
+  const ZQ = 1.959963985;
+  function phiN(z) {                                   // distribuicao normal acumulada (Abramowitz & Stegun 7.1.26)
+    const x = Math.abs(z) / Math.SQRT2, t = 1 / (1 + 0.3275911 * x);
+    const erf = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+    return z >= 0 ? (1 + erf) / 2 : (1 - erf) / 2;
+  }
+  const estratoDe = (k) => !ultimo ? null : k === 'total' ? ultimo.total : ultimo.est.find((e) => `${e.s}-${e.fx}` === k);
+  const nomeItem = (k) => { const e = estratoDe(k); return !e ? k : k === 'total' ? 'Total (todas as idades)' : `${e.ns} ${e.nfx}`; };
+  const anosCompl = () => ultimo.anos.filter((a) => ultimo.meses[a] >= 12);           // ano incompleto fica fora
+  const anosPadrao = () => anosCompl().filter((a) => !M.transicao.includes(a));         // sem 2020, como nas estatisticas
+  const anosDoItem = (k) => (CMP.modo === 'cada' ? CMP.anosItem[k] : CMP.anos) || anosPadrao();
+  const nomeContagem = () => ultimo.f === 'SIM' ? 'óbitos' : ultimo.conta === 'ob' ? 'óbitos hospitalares' : 'internações';
+  function valorAno(e, a) {
+    const d = e.serie.find((x) => x.ano === a);
+    if (!d) return null;
+    const pop = CMP.corr === 'pop';
+    return { a, c: d.y, x: pop ? d.expo : 1, v: pop ? (d.expo > 0 ? d.y / d.expo * 1e6 : null) : d.y };
+  }
+  function valorAnos(e, anos) {
+    let c = 0, x = 0, n = 0;
+    anos.forEach((a) => { const p = valorAno(e, a); if (p) { c += p.c; x += p.x; n++; } });
+    return n ? { c, x, n, v: CMP.corr === 'pop' ? (x > 0 ? c / x * 1e6 : null) : c / n } : null;
+  }
+  // razao de taxas (ou de casos por ano) com IC 95% pelo log e teste de Poisson
+  function wald(c1, x1, c0, x0) {
+    if (!(c1 > 0 && c0 > 0 && x1 > 0 && x0 > 0)) return null;
+    const l = Math.log((c1 / x1) / (c0 / x0)), se = Math.sqrt(1 / c1 + 1 / c0);
+    return { rr: Math.exp(l), lo: Math.exp(l - ZQ * se), hi: Math.exp(l + ZQ * se), p: 2 * (1 - phiN(Math.abs(l / se))), tipo: 'poisson' };
+  }
+  // item ÷ referencia, cada um nos seus anos: Poisson com sobredispersao (quasi) quando ha anos suficientes
+  function razaoAnos(e1, anos1, e0, anos0) {
+    const L = [];
+    [[e0, anos0, 0], [e1, anos1, 1]].forEach(([e, anos, k]) => anos.forEach((a) => { const p = valorAno(e, a); if (p && p.x > 0) L.push({ k, c: p.c, off: Math.log(p.x) }); }));
+    if (E && L.length - 2 >= 4) {                       // pelo menos 3 anos por item para estimar a sobredispersao
+      const A = E.glmPoisson(L.map((d) => [1, d.k]), L.map((d) => d.c), L.map((d) => d.off));
+      if (A.ok) {
+        const q = E.tQuantil(0.975, A.df), se = Math.sqrt(A.V[1][1]), b = A.b[1];
+        return { rr: Math.exp(b), lo: Math.exp(b - q * se), hi: Math.exp(b + q * se), p: E.tPvalor(b / se, A.df), tipo: 'quasi' };
+      }
+    }
+    const v1 = valorAnos(e1, anos1), v0 = valorAnos(e0, anos0);
+    return v1 && v0 ? wald(v1.c, v1.x, v0.c, v0.x) : null;
+  }
+  // a diferenca entre os itens mudou do primeiro para o ultimo ano? razao das razoes
+  function mudancaRazao(e1, e0, a0, a1) {
+    const p = [valorAno(e1, a1), valorAno(e0, a1), valorAno(e1, a0), valorAno(e0, a0)];
+    if (!p.every((q) => q && q.c > 0 && q.x > 0)) return null;
+    const l = Math.log((p[0].c / p[0].x) / (p[1].c / p[1].x)) - Math.log((p[2].c / p[2].x) / (p[3].c / p[3].x));
+    const se = Math.sqrt(p.reduce((t, q) => t + 1 / q.c, 0));
+    return { rr: Math.exp(l), lo: Math.exp(l - ZQ * se), hi: Math.exp(l + ZQ * se), p: 2 * (1 - phiN(Math.abs(l / se))), tipo: 'poisson' };
+  }
+  function coresCmp(ks) {
+    const es = ks.map(estratoDe);
+    const soSexo = ks.length === 2 && !ks.includes('total') && es[0].fx === es[1].fx && es[0].s !== es[1].s;
+    return ks.map((k, i) => soSexo ? `var(--sx${es[i].s})` : `var(--c${(i % 8) + 1})`);
+  }
+
+  // grafico de linhas (SVG puro), eixo x = anos escolhidos
+  const r1 = (v) => Math.round(v * 10) / 10;
+  const poli = (x, y, k, pts) => `<path d="M${pts.map(([a, b]) => `${r1(x + a * k)},${r1(y + b * k)}`).join('L')}Z"/>`;
+  const FORMAS = [
+    (x, y, k = 1) => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(4.4 * k)}"/>`,
+    (x, y, k = 1) => { const h = 3.9 * k; return `<rect x="${r1(x - h)}" y="${r1(y - h)}" width="${r1(2 * h)}" height="${r1(2 * h)}" rx="${r1(k)}"/>`; },
+    (x, y, k = 1) => poli(x, y, k, [[0, -5.6], [5, 3.4], [-5, 3.4]]),
+    (x, y, k = 1) => poli(x, y, k, [[0, -5.5], [5.5, 0], [0, 5.5], [-5.5, 0]]),
+    (x, y, k = 1) => poli(x, y, k, [[0, 5.6], [5, -3.4], [-5, -3.4]]),
+    (x, y, k = 1) => poli(x, y, k, [[0, -5.2], [4.5, -2.6], [4.5, 2.6], [0, 5.2], [-4.5, 2.6], [-4.5, -2.6]]),
+    (x, y, k = 1) => poli(x, y, k, [[-1.8, -5], [1.8, -5], [1.8, -1.8], [5, -1.8], [5, 1.8], [1.8, 1.8], [1.8, 5], [-1.8, 5], [-1.8, 1.8], [-5, 1.8], [-5, -1.8], [-1.8, -1.8]]),
+    (x, y, k = 1) => poli(x, y, k, [[0, -5.4], [5.2, -1.7], [3.2, 4.4], [-3.2, 4.4], [-5.2, -1.7]])
+  ];
+  const chaveSvg = (cor, m) => `<svg class="ch" viewBox="0 0 26 12" aria-hidden="true"><line x1="1" x2="25" y1="6" y2="6" stroke="${cor}" stroke-width="2"/><g fill="${cor}" stroke="var(--surface-1)" stroke-width="1.5">${FORMAS[m % 8](13, 6, 0.85)}</g></svg>`;
+  function passoBonito(faixa, n) {
+    const bruto = faixa / n, p = Math.pow(10, Math.floor(Math.log10(bruto))), f = bruto / p;
+    return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
+  }
+  let impressao = false;
+  function graficoLinhas(box, o) {
+    const W = impressao ? 980 : Math.max(300, Math.floor(box.clientWidth || 640));
+    const H = impressao ? 320 : Math.round(Math.min(320, Math.max(220, W * 0.42))), n = o.xs.length;
+    const ok = (p) => p && p.v != null && isFinite(p.v);
+    const vals = o.series.flatMap((s) => s.pts.filter(ok).map((p) => p.v));
+    if (!vals.length) { box.innerHTML = '<p class="vazio">Sem dados para estes itens e anos.</p>'; return; }
+    const hi0 = Math.max(...vals) || 1, passo = passoBonito(hi0, H < 240 ? 4 : 5), y1 = Math.ceil(hi0 / passo - 1e-9) * passo;
+    const ticks = []; for (let k = 0; k * passo <= y1 + passo * 1e-6; k++) ticks.push(k * passo);
+    const dec = passo >= 1 ? 0 : Math.min(3, Math.ceil(-Math.log10(passo) - 1e-9));
+    const rotY = ticks.map((v) => y1 >= 1e4 ? fmt(v / 1e3, 0) + ' mil' : fmt(v, dec));
+    const cand = W >= 460 ? o.series.filter((s) => ok(s.pts[n - 1])).map((s) => ({ txt: s.curto, val: o.fmtV(s.pts[n - 1].v), v: s.pts[n - 1].v })) : [];
+    const mr = cand.length ? Math.min(W * 0.3, Math.max(...cand.map((c) => (c.txt.length + c.val.length + 1) * 6.1)) + 12) : 12;
+    const ml = Math.max(...rotY.map((t) => t.length)) * 6.3 + 12, mt = 10, mb = 26, pw = W - ml - mr, ph = H - mt - mb, bw = pw / n;
+    const X = (i) => ml + bw * (i + 0.5), Y = (v) => mt + ph * (1 - v / y1);
+    let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.aria}">`;
+    o.xs.forEach((a, i) => { if (M.transicao.includes(a)) g += `<rect x="${r1(X(i) - bw / 2)}" y="${mt}" width="${r1(bw)}" height="${r1(ph)}" fill="var(--banda)"/>`; });
+    ticks.forEach((v, k) => {
+      const yy = r1(Y(v));
+      g += `<line x1="${r1(ml)}" x2="${r1(W - mr)}" y1="${yy}" y2="${yy}" stroke="${v === 0 ? 'var(--eixo)' : 'var(--grid)'}"/>`;
+      g += `<text x="${r1(ml - 6)}" y="${r1(yy + 3.6)}" text-anchor="end">${rotY[k]}</text>`;
+    });
+    const salto = Math.max(1, Math.ceil(38 / bw));
+    o.xs.forEach((a, i) => { if ((n - 1 - i) % salto === 0) g += `<text x="${r1(X(i))}" y="${H - 8}" text-anchor="middle">${a}</text>`; });
+    o.series.forEach((s) => {
+      let d = '';
+      for (let i = 0; i < n - 1; i++) if (ok(s.pts[i]) && ok(s.pts[i + 1])) d += `M${r1(X(i))},${r1(Y(s.pts[i].v))}L${r1(X(i + 1))},${r1(Y(s.pts[i + 1].v))}`;
+      if (d) g += `<path d="${d}" fill="none" stroke="${s.cor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+      let mk = ''; s.pts.forEach((p, i) => { if (ok(p)) mk += FORMAS[s.marca % 8](X(i), Y(p.v)); });
+      g += `<g fill="${s.cor}" stroke="var(--surface-1)" stroke-width="2">${mk}</g>`;
+    });
+    if (cand.length) {
+      cand.forEach((c) => { c.y = Y(c.v); }); cand.sort((a, b) => a.y - b.y);
+      const postos = []; cand.forEach((c) => { if (postos.every((q) => Math.abs(q.y - c.y) >= 12.5)) postos.push(c); });
+      postos.forEach((c) => { g += `<text class="fim" x="${r1(X(n - 1) + 9)}" y="${r1(c.y + 3.6)}"><tspan class="fn">${c.txt}</tspan> <tspan class="fv">${c.val}</tspan></text>`; });
+    }
+    o.xs.forEach((a, i) => {
+      const linhasD = o.series.map((s) => ok(s.pts[i]) ? `${s.nome}: <b>${o.fmtV(s.pts[i].v)}</b> (${fmt(s.pts[i].c)} casos)` : `${s.nome}: –`).join('<br>');
+      g += `<rect x="${r1(X(i) - bw / 2)}" y="${mt}" width="${r1(bw)}" height="${r1(ph)}" fill="transparent" data-dica="${encodeURIComponent(`<b>${a}</b>${M.transicao.includes(a) ? ' · início da pandemia' : ''}<br>${linhasD}`)}"/>`;
+    });
+    box.innerHTML = g + '</svg>';
+  }
+
+  // cartao da comparacao
+  let ultGraf = null;
+  function chipsAnos(sel, k) {
+    return anosCompl().map((a) => `<button class="tg${M.transicao.includes(a) ? ' t20' : ''}" data-ano="${a}"${k ? ` data-k="${k}"` : ''} aria-pressed="${sel.includes(a)}"${M.transicao.includes(a) ? ' title="2020: início da pandemia, fora das estatísticas"' : ''}>${a}</button>`).join('');
+  }
+  function desenhaCmp() {
+    if (!ultimo) return;
+    marcados = marcados.filter((k) => estratoDe(k));
+    if (!ultimo.temPop) CMP.corr = 'nenhuma';
+    if (!CMP.corr) CMP.corr = $('s-medida').value === 'taxa' ? 'pop' : 'nenhuma';
+    if (CMP.ref >= marcados.length) CMP.ref = 0;
+    const okAno = (v) => v.filter((a) => anosCompl().includes(a));
+    if (CMP.anos) CMP.anos = okAno(CMP.anos);
+    Object.keys(CMP.anosItem).forEach((k) => { CMP.anosItem[k] = okAno(CMP.anosItem[k]); });
+    const cores = coresCmp(marcados);
+    $('cmp-itens').innerHTML = marcados.length ? marcados.map((k, i) => `<div class="it-cmp"><div class="it-cab">${chaveSvg(cores[i], i)}<b>${nomeItem(k)}</b>` +
+      (i === CMP.ref ? '<span class="rf">referência</span>' : '') + `<span class="esp"></span><button class="x" data-x="${k}" aria-label="desmarcar ${nomeItem(k)}">×</button></div>` +
+      (CMP.modo === 'cada' ? `<div class="anos">${chipsAnos(anosDoItem(k), k)}</div>` : '') + '</div>').join('')
+      : '<p class="sub" style="margin:0">Nenhuma linha marcada. Marque na tabela, na caixa da primeira coluna, as linhas que quer comparar (por exemplo, Homens 30-39 e Mulheres 40-49).</p>';
+    $('cmp-modo').value = CMP.modo; $('cmp-corr').value = CMP.corr; $('cmp-holm').checked = CMP.holm;
+    $('cmp-corr').querySelector('option[value=pop]').disabled = !ultimo.temPop;
+    $('cmp-ref').innerHTML = marcados.map((k, i) => `<option value="${i}">${nomeItem(k)}</option>`).join('') || '<option value="0">–</option>';
+    $('cmp-ref').value = CMP.ref;
+    $('cmp-anos-todos').hidden = CMP.modo !== 'mesmos';
+    $('cmp-anos').innerHTML = chipsAnos(anosDoItem(null), '');
+    $('cmp').classList.toggle('sem-cmp', marcados.length < 2);
+    ultGraf = null;
+    $('cmp-res').innerHTML = marcados.length < 2 ? (marcados.length ? '<p class="aviso">Marque mais uma linha na tabela para comparar.</p>' : '') : resultadoCmp();
+    if (ultGraf && $('graf-cmp')) graficoLinhas($('graf-cmp'), ultGraf);
+    $('cmp-resumo').textContent = marcados.length > 1 ? `Itens: ${marcados.map(nomeItem).join(' × ')} · referência: ${nomeItem(marcados[CMP.ref])} · ${CMP.corr === 'pop' ? 'corrigido pela população (taxa por milhão)' : 'sem correção (número de casos)'} · ` +
+      (CMP.modo === 'mesmos' ? `anos: ${anosDoItem(null).join(', ')}` : marcados.map((k) => `${nomeItem(k)}: ${anosDoItem(k).join(', ')}`).join('; ')) : '';
+    const n = marcados.length;
+    $('barra-sel').hidden = !n || modoRel;
+    $('barra-info').textContent = n ? `${n} linha${n > 1 ? 's' : ''} marcada${n > 1 ? 's' : ''} para comparar` : '';
+    salvaHash();
+  }
+  function resultadoCmp() {
+    const ks = marcados, es = ks.map(estratoDe), cores = coresCmp(ks), nomes = ks.map(nomeItem), iR = CMP.ref, eR = es[iR];
+    const anosI = ks.map(anosDoItem);
+    ultGraf = null;
+    if (anosI.some((v) => !v.length)) return '<p class="aviso">Escolha pelo menos um ano para cada item.</p>';
+    const xs = [...new Set(anosI.flat())].sort((a, b) => a - b), pop = CMP.corr === 'pop';
+    const fmtV = pop ? (v) => fmt(v, 1) : (v) => fmt(v, 0), uni = pop ? `${nomeContagem()} por milhão de habitantes` : `número de ${nomeContagem()}`;
+    ultGraf = { xs, fmtV, aria: 'Comparação entre as linhas marcadas',
+      series: es.map((e, i) => ({ nome: nomes[i], curto: nomes[i].length > 18 ? nomes[i].slice(0, 17) + '…' : nomes[i], cor: cores[i], marca: i, pts: xs.map((a) => anosI[i].includes(a) ? valorAno(e, a) : null) })) };
+    const sw = (i) => chaveSvg(cores[i], i);
+    const holm = (v) => CMP.holm && E ? E.holm(v) : v;
+    const pRot = CMP.holm && ks.length > 2 ? 'p (Holm)' : 'p';
+    const cel = (r, p) => !r ? '<td>–</td><td>–</td>' : `<td class="${p != null && p < 0.05 ? 'sigt' : ''}">${fmt(r.rr, 2)} (${fmt(r.lo, 2)}–${fmt(r.hi, 2)})</td><td>${fp(p)}</td>`;
+    const celV = (v) => v && v.v != null ? `<td>${fmtV(v.v)}<span class="cs">${fmt(v.c)} casos</span></td>` : '<td>–</td>';
+    let h = `<figure class="fig-cmp"><figcaption>${uni[0].toUpperCase() + uni.slice(1)}: ${nomes.join(' × ')}</figcaption>` +
+      `<p class="sub" style="margin:0 0 4px">${CMP.modo === 'mesmos' ? `Anos: ${xs.join(', ')}` : 'Cada linha nos anos do seu item'}${xs.some((a) => M.transicao.includes(a)) ? ' · faixa cinza = 2020' : ''}</p>` +
+      `<div class="leg-cmp">${es.map((e, i) => `<span>${sw(i)}${nomes[i]}</span>`).join('')}</div><div id="graf-cmp"></div></figure>`;
+    const notas = [];
+    if (CMP.modo === 'mesmos') {
+      const anos = anosI[0], varios = anos.length > 1, juntos = anos.length >= 3, porAno = anos.length <= 4;
+      h += `<h3>Valores</h3><div class="rolagem"><table class="t-cmp"><thead><tr><th>Item</th>${anos.map((a) => `<th>${a}</th>`).join('')}${juntos ? '<th>Todos os anos escolhidos</th>' : ''}</tr></thead><tbody>` +
+        es.map((e, i) => `<tr><td>${sw(i)}${nomes[i]}</td>${anos.map((a) => celV(valorAno(e, a))).join('')}${juntos ? celV(valorAnos(e, anos)) : ''}</tr>`).join('') + '</tbody></table></div>';
+      const cols = [];
+      if (porAno) anos.forEach((a) => cols.push({ tit: `${a}`, f: (e) => { const p1 = valorAno(e, a), p0 = valorAno(eR, a); return p1 && p0 ? wald(p1.c, p1.x, p0.c, p0.x) : null; } }));
+      if (juntos) cols.push({ tit: 'Todos os anos escolhidos', f: (e) => razaoAnos(e, anos, eR, anos), juntos: true });
+      if (varios) cols.push({ tit: `Mudança da razão de ${anos[0]} para ${anos[anos.length - 1]}`, f: (e) => mudancaRazao(e, eR, anos[0], anos[anos.length - 1]) });
+      const res = cols.map((c) => es.map((e, i) => i === iR ? null : c.f(e)));
+      const ps = res.map((col) => holm(col.map((r) => r ? r.p : null)));
+      h += `<h3>Comparação com ${nomes[iR]}</h3><div class="rolagem"><table class="t-cmp"><thead><tr><th>Item</th>${cols.map((c) => `<th colspan="2">${c.tit}<br><span class="cs">razão (IC 95%) · ${pRot}</span></th>`).join('')}</tr></thead><tbody>` +
+        es.map((e, i) => i === iR ? '' : `<tr><td>${sw(i)}${nomes[i]}</td>${cols.map((c, j) => cel(res[j][i], ps[j][i])).join('')}</tr>`).join('') + '</tbody></table></div>';
+      if (porAno) notas.push('<b>Um ano de cada vez</b>: razão de taxas com IC 95% e teste de Poisson (com um ano só não dá para estimar a sobredispersão).');
+      if (!porAno) notas.push('Com mais de 4 anos escolhidos, a tabela mostra só o conjunto dos anos e a mudança do primeiro para o último.');
+      const jj = cols.findIndex((c) => c.juntos);
+      if (jj >= 0) notas.push(`<b>Todos os anos escolhidos</b>: ${res[jj].some((r) => r && r.tipo === 'quasi') ? 'regressão de Poisson com correção de sobredispersão (a variação de um ano para outro alarga o IC)' : 'teste de Poisson'} somando os anos.`);
+      if (varios) notas.push(`<b>Mudança da razão</b> = razão em ${anos[anos.length - 1]} ÷ razão em ${anos[0]}: p &lt; 0,05 indica que a diferença entre os itens mudou entre esses anos.`);
+    } else {
+      const res = es.map((e, i) => i === iR ? null : razaoAnos(e, anosI[i], eR, anosI[iR]));
+      const ps = holm(res.map((r) => r ? r.p : null));
+      h += `<h3>Comparação com ${nomes[iR]}</h3><div class="rolagem"><table class="t-cmp"><thead><tr><th>Item</th><th>Anos</th><th>Valor nos anos do item</th><th colspan="2">Razão (IC 95%) · ${pRot}</th></tr></thead><tbody>` +
+        es.map((e, i) => `<tr><td>${sw(i)}${nomes[i]}</td><td>${anosI[i].join(', ')}</td>${celV(valorAnos(e, anosI[i]))}${i === iR ? '<td colspan="2" class="exc">referência</td>' : cel(res[i], ps[i])}</tr>`).join('') + '</tbody></table></div>';
+      notas.push(`<b>Razão</b> = valor do item nos seus anos ÷ valor de ${nomes[iR]} nos anos dela. Com 3 anos ou mais em cada item, regressão de Poisson com correção de sobredispersão; com menos, teste de Poisson.`);
+    }
+    notas.unshift(`<b>Razão</b> = ${pop ? 'taxa por milhão' : 'número de casos por ano'} do item ÷ a de ${nomes[iR]} (referência). Em negrito, p &lt; 0,05${CMP.holm && ks.length > 2 ? ', com correção de Holm entre os itens de cada coluna' : ''}.`);
+    if (ks.includes('total') && ks.length > 1) notas.push('O Total contém as faixas marcadas: os testes supõem itens independentes, então leia essas razões com cuidado.');
+    return h + `<p class="sub" style="margin:8px 0 0">${notas.join(' ')}</p>`;
+  }
+  // eventos: caixas da tabela, itens, anos e opcoes
+  $('tabela').addEventListener('change', (e) => {
+    const cb = e.target.closest('input[data-k]'); if (!cb) return;
+    const k = cb.dataset.k;
+    if (cb.checked && !marcados.includes(k)) {
+      if (marcados.length >= 8) { cb.checked = false; return; }
+      marcados.push(k);
+      if (CMP.modo === 'cada' && !CMP.anosItem[k]) CMP.anosItem[k] = (CMP.anos || anosPadrao()).slice();
+    } else if (!cb.checked) marcados = marcados.filter((x) => x !== k);
+    cb.closest('tr').classList.toggle('marc', cb.checked);
+    desenhaCmp();
+  });
+  $('cmp').addEventListener('click', (e) => {
+    const x = e.target.closest('button[data-x]'), an = e.target.closest('button[data-ano]'), rap = e.target.closest('button[data-r]');
+    if (x) { marcados = marcados.filter((k) => k !== x.dataset.x); tabela(); desenhaCmp(); return; }
+    if (an) {
+      const a = +an.dataset.ano, k = an.dataset.k;
+      const v = k ? (CMP.anosItem[k] || anosPadrao()).slice() : (CMP.anos || anosPadrao()).slice();
+      const nv = v.includes(a) ? v.filter((y) => y !== a) : v.concat(a).sort((p, q) => p - q);
+      if (k) CMP.anosItem[k] = nv; else CMP.anos = nv;
+      desenhaCmp(); return;
+    }
+    if (rap) {
+      const r = rap.dataset.r, c = anosCompl();
+      CMP.anos = r === 'padrao' ? anosPadrao() : r === 'antes' ? c.filter((a) => M.pre.includes(a)) : r === 'depois' ? c.filter((a) => M.pos.includes(a)) : [];
+      desenhaCmp();
+    }
+  });
+  $('cmp-modo').addEventListener('change', () => {
+    CMP.modo = $('cmp-modo').value;
+    if (CMP.modo === 'cada') marcados.forEach((k) => { if (!CMP.anosItem[k]) CMP.anosItem[k] = (CMP.anos || anosPadrao()).slice(); });
+    desenhaCmp();
+  });
+  $('cmp-corr').addEventListener('change', () => { CMP.corr = $('cmp-corr').value; desenhaCmp(); });
+  $('cmp-ref').addEventListener('change', () => { CMP.ref = +$('cmp-ref').value; desenhaCmp(); });
+  $('cmp-holm').addEventListener('change', () => { CMP.holm = $('cmp-holm').checked; desenhaCmp(); });
+  $('cmp-aplicar').addEventListener('click', () => { desenhaCmp(); $('cmp').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  $('ver-cmp').addEventListener('click', () => $('cmp').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+
+  // ---------- link: guarda as escolhas da comparacao junto com a selecao ----------
+  function salvaHash(base) {
+    const h = base || new URLSearchParams(location.hash.slice(1));
+    ['cm', 'cy', 'cmo', 'ci', 'cc', 'cr', 'ch', 'v'].forEach((k) => h.delete(k));
+    if (marcados.length) h.set('cm', marcados.join('.'));
+    if (CMP.anos) h.set('cy', CMP.anos.join('.'));
+    if (CMP.modo === 'cada') { h.set('cmo', 'cada'); h.set('ci', marcados.map((k) => `${k}:${(CMP.anosItem[k] || []).join('.')}`).join('|')); }
+    if (CMP.corr) h.set('cc', CMP.corr);
+    if (CMP.ref) h.set('cr', CMP.ref);
+    if (!CMP.holm) h.set('ch', '0');
+    if (modoRel) h.set('v', 'r');
+    try { history.replaceState(history.state, '', '#' + h.toString()); } catch (e) { location.hash = h.toString(); }
+  }
+
+  // ---------- gerar relatorio nesta pagina: mostra so os resultados, pronto para imprimir ----------
+  let modoRel = false, empurrou = false;
+  function entraRel(empurrar) {
+    if (!ultimo) return;
+    modoRel = true; document.body.classList.add('modo-relatorio');
+    $('rel-data').textContent = `Relatório gerado em ${new Date().toLocaleDateString('pt-BR')} · dados processados em ${M.gerado} · DATASUS e IBGE`;
+    if (empurrar) { try { history.pushState({ relatorio: 1 }, '', location.href); empurrou = true; } catch (e) { /* sem historico */ } }
+    $('barra-sel').hidden = true; salvaHash(); window.scrollTo(0, 0);
+  }
+  function saiRel() { modoRel = false; document.body.classList.remove('modo-relatorio'); desenhaCmp(); $('resultado').scrollIntoView(); }
+  $('gerar-rel').addEventListener('click', () => entraRel(true));
+  $('gerar-rel2').addEventListener('click', () => entraRel(true));
+  $('gerar-rel3').addEventListener('click', () => entraRel(true));
+  $('voltar').addEventListener('click', () => { if (empurrou) { empurrou = false; history.back(); } else saiRel(); });
+  window.addEventListener('popstate', () => { if (modoRel) { empurrou = false; saiRel(); } });
+  function paraImpressao(sim) { if (impressao === sim) return; impressao = sim; if (ultGraf && $('graf-cmp')) graficoLinhas($('graf-cmp'), ultGraf); }
+  window.addEventListener('beforeprint', () => paraImpressao(true));
+  window.addEventListener('afterprint', () => paraImpressao(false));
+  try { matchMedia('print').addEventListener('change', (e) => paraImpressao(e.matches)); } catch (e) { /* navegador antigo */ }
+  const volta = () => { if (impressao && !matchMedia('print').matches) paraImpressao(false); };
+  document.addEventListener('pointerdown', volta, true);
+  window.addEventListener('focus', volta);
+  $('imprimir').addEventListener('click', () => { paraImpressao(true); setTimeout(() => window.print(), 30); });
+  $('baixar2').addEventListener('click', () => baixar());
+  let largAnt = innerWidth, tRes = null;
+  window.addEventListener('resize', () => { clearTimeout(tRes); tRes = setTimeout(() => { if (!impressao && innerWidth !== largAnt && ultGraf && $('graf-cmp')) { largAnt = innerWidth; graficoLinhas($('graf-cmp'), ultGraf); } }, 150); });
+
 
   // dica (tooltip) compartilhada
   const dica = $('dica');
@@ -584,8 +986,18 @@
   if (h.get('m')) $('s-medida').value = h.get('m');
   $('todas-faixas').checked = h.get('fx') === 'todas';
   codigos = h.get('c') ? h.get('c').split(',').filter(Boolean) : ATALHOS[0].c.slice();
+  if (h.get('cm')) marcados = h.get('cm').split('.').filter(Boolean).slice(0, 8);
+  if (h.get('cy') != null) CMP.anos = h.get('cy').split('.').map(Number).filter(Boolean);
+  if (h.get('cmo') === 'cada') {
+    CMP.modo = 'cada';
+    (h.get('ci') || '').split('|').forEach((t) => { const [k, v] = t.split(':'); if (k) CMP.anosItem[k] = (v || '').split('.').map(Number).filter(Boolean); });
+  }
+  if (['pop', 'nenhuma'].includes(h.get('cc'))) CMP.corr = h.get('cc');
+  if (h.get('cr')) CMP.ref = +h.get('cr') || 0;
+  if (h.get('ch') === '0') CMP.holm = false;
+  const abrirRel = h.get('v') === 'r';
   desenhaChips(); verificaSel();
-  if (h.get('c')) gerar();
+  if (h.get('c')) gerar().then(() => { if (abrirRel && ultimo) entraRel(false); });
 })();
 </script>
 </body>

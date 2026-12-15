@@ -31,6 +31,10 @@ Ao clicar em **Gerar comparação**, o site mostra:
 
 O endereço da página guarda a seleção, então copiar o link reabre a mesma comparação.
 
+**Comparar linhas da tabela.** Depois de gerar as estatísticas, cada linha da tabela (sexo × faixa etária, e o Total) tem uma caixa para marcar. Marque as linhas que quer comparar (por exemplo, Homens 30-39 e Mulheres 40-49), escolha os anos (os mesmos para todas as linhas, como 2021 e 2024, ou anos diferentes para cada linha) e a correção (taxa por milhão ou número de casos). A página mostra o gráfico de linhas dos itens e as razões em relação à referência, com IC 95% e p: ano a ano (teste de Poisson), nos anos somados (Poisson com correção de sobredispersão, com 3 anos ou mais) e a mudança da razão do primeiro para o último ano escolhido. Por padrão, 2020 e o ano incompleto ficam fora, como nas estatísticas.
+
+**Gerar relatório.** O botão mostra só os resultados (estatísticas, gráficos, tabela e a comparação das linhas marcadas), pronto para imprimir ou salvar em PDF (A4 deitado). O link desse modo abre o relatório já pronto.
+
 ### Relatório para imprimir (`docs/relatorio.html`)
 
 Você escolhe a base e o critério, até 8 patologias (atalhos, busca por código ou nome, ou códigos somados com `+`), o sexo, as faixas etárias, o período e a medida (casos, taxa por milhão, taxa padronizada por idade ou índice com a média antes da pandemia = 100). O relatório se monta sozinho, com figuras e tabelas numeradas:
@@ -117,7 +121,7 @@ A TVP exclui I80.0 (trombose superficial) e I80.9 (local não especificado). Os 
 
 | Página | Conteúdo |
 |---|---|
-| `docs/index.html` | **Antes e depois**: qualquer CID ou procedimento, por faixa e sexo |
+| `docs/index.html` | **Antes e depois**: qualquer CID ou procedimento, por faixa e sexo; caixas na tabela para comparar linhas escolhidas e botão Gerar relatório |
 | `docs/faixas.html` | Grupos do estudo (TVP, TEV, embolia, amputação) por sexo e faixa, com gráfico de razões de taxa |
 | `docs/painel.html` | Painel dos grupos do estudo por UF, incluindo gestantes e natimortos |
 | `docs/relatorio.html` | **Relatório para imprimir**: gráficos de linha comparativos montados automaticamente (patologias, sexo, faixa etária, perfil etário por ano, letalidade), tabela de testes e notas; imprime ou salva em PDF |
